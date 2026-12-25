@@ -1,0 +1,17 @@
+:root { background: var(--panel); }
+.demo { background: var(--you); padding: 0.75rem max(1.25rem, calc(50vw - 32rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.demo button { min-height: 2.5rem; padding: 0.4rem 0.9rem; border-color: var(--ink); background: var(--ink); }
+.demo button.quiet { background: transparent; color: var(--ink); }
+.people { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.top { background: var(--brand); color: #fff; padding: 1.1rem max(1.25rem, calc(50vw - 32rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; align-items: baseline; }
+.top strong { font-size: 1.35rem; }
+main, .assistant { max-width: 66.5rem; margin: 0 auto; padding: 2.5rem 1.25rem; display: grid; gap: 2.25rem; }
+.intro, .tenant, .rules { display: grid; gap: 0.75rem; justify-items: start; }
+.tenant h2 { margin-top: 1.25rem; }
+.homes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.tag-hole { background: var(--panel); }
+.rules dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem 2rem; width: 100%; }
+.rules dt { font-weight: 700; }
+.rules dd { margin: 0; }
+.proposal { background: var(--paper); border-left: 0.5rem solid var(--brand); padding: 1.1rem 1.25rem; display: grid; gap: 0.6rem; width: 100%; max-width: 42rem; }
+.assistant { gap: 0.75rem; }

@@ -1,0 +1,28 @@
+/* Layout and colors for the organisers' runtime UI. Adapted from its assistant.css template. */
+#agent-app {
+  --ns-font: inherit;
+  --ns-bg: #ffffff;
+  --ns-fg: #16262e;
+  --ns-primary: var(--brand);
+  --ns-accent: var(--brand);
+  --ns-border: #b9c7cc;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #e9eff0;
+  --ns-muted: #4a5d66;
+  display: grid; gap: 1rem;
+}
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 34rem; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app button { margin: 0; min-height: 0; line-height: 1.3; }
+#agent-app select { min-height: 0; }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; height: auto; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-consent { background: #fff6da; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+.agents-panel summary { cursor: pointer; font-weight: 700; padding: 0.5rem 0; }
+.agents-panel [data-ns-slot="agents"] { height: 26rem; }
+body > dialog button { margin-right: 0.5rem; }

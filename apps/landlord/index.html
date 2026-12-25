@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{NAME}}: home swaps</title>
+    <meta name="description" content="{{BLURB}} A made-up landlord for the Full Circle demo.">
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="./theme.css">
+    <link rel="icon" href="./icon.svg">
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <div id="page"></div>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the swap desk</h2>
+      <p>It can tell you which homes are open to swaps and how a swap works here.</p>
+      <p class="soft">Your messages go to the AI provider you choose, using your own key. The key stays in this browser.</p>
+      <p id="assistant-status" role="status">Connecting the assistant…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="settings"></div>
+        <details class="agents-panel"><summary>See the agent at work</summary><div data-ns-slot="agents"></div></details>
+      </div>
+    </section>
+  </body>
+</html>

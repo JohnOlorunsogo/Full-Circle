@@ -1,0 +1,8 @@
+{
+  "id": "eastfield", "name": "Eastfield Council", "prefix": "EAS", "color": "#2d6a4f",
+  "blurb": "Council homes in Eastfield, and the people who look after them.",
+  "households": [
+    { "name": "Ben", "home": { "id": "EAS-212", "area": "Eastfield", "bedrooms": 2, "floor": 0, "stepFree": true }, "needs": { "areas": ["Harbourside"], "minBedrooms": 1, "maxBedrooms": 2, "maxFloor": null, "stepFree": false } },
+    { "name": "Eli", "home": { "id": "EAS-307", "area": "Eastfield", "bedrooms": 3, "floor": 1, "stepFree": false }, "needs": { "areas": ["Northgate"], "minBedrooms": 3, "maxBedrooms": 3, "maxFloor": null, "stepFree": false } }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], "strict": true, "noUncheckedIndexedAccess": true,
+    "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "allowImportingTsExtensions": true,
+    "jsx": "react-jsx", "jsxImportSource": "preact", "types": ["vite/client", "node"]
+  },
+  "include": ["packages", "apps/full-circle/src", "apps/landlord/src"]
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Full Circle: home swaps no two families could make alone</title>
+    <meta name="description" content="Full Circle asks independent landlords' own sites and finds a ring of social home swaps where everyone moves. A demo with made-up homes.">
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="./theme.css">
+    <link rel="icon" href="./icon.svg">
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <div id="page"></div>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the guide</h2>
+      <p>Say what you need in your own words, and the guide fills in the form for you to check. It can also explain a ring, or ask a landlord's own assistant how swaps work there.</p>
+      <p class="soft">Your messages go to the AI provider you choose, using your own key. The key stays in this browser.</p>
+      <p id="assistant-status" role="status">Connecting the guide…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="settings"></div>
+        <details class="agents-panel"><summary>See the agents at work</summary><div data-ns-slot="agents"></div></details>
+      </div>
+    </section>
+  </body>
+</html>

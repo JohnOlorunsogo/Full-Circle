@@ -1,0 +1,16 @@
+{
+  "local": {
+    "full-circle": "http://localhost:8080",
+    "northgate": "http://localhost:8081",
+    "eastfield": "http://localhost:8082",
+    "harbour": "http://localhost:8083",
+    "millbrook": "http://localhost:8084"
+  },
+  "live": {
+    "full-circle": "https://full-circle.olorunsogojohn6.workers.dev",
+    "northgate": "https://northgate-swaps.olorunsogojohn6.workers.dev",
+    "eastfield": "https://eastfield-swaps.olorunsogojohn6.workers.dev",
+    "harbour": "https://harbour-swaps.olorunsogojohn6.workers.dev",
+    "millbrook": "https://millbrook-swaps.olorunsogojohn6.workers.dev"
+  }
+}

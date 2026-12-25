@@ -1,0 +1,8 @@
+{
+  "id": "millbrook", "name": "Millbrook Trust", "prefix": "MIL", "color": "#5b3a82",
+  "blurb": "A small charitable trust with homes in Eastfield and Westhill.",
+  "households": [
+    { "name": "Dana", "home": { "id": "MIL-031", "area": "Eastfield", "bedrooms": 2, "floor": 0, "stepFree": true }, "needs": { "areas": ["Harbourside"], "minBedrooms": 1, "maxBedrooms": 1, "maxFloor": null, "stepFree": false } },
+    { "name": "Iris", "home": { "id": "MIL-014", "area": "Westhill", "bedrooms": 1, "floor": 0, "stepFree": true }, "needs": { "areas": ["Eastfield"], "minBedrooms": 1, "maxBedrooms": 1, "maxFloor": 1, "stepFree": false } }
+  ]
+}

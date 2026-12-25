@@ -1,0 +1,44 @@
+{
+  "name": "full-circle",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@preact/signals": "^2.12.0",
+    "hono": "^5.0.5",
+    "preact": "^11.3.0",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "setup": "node scripts/fetch-runtime.mjs",
+    "build": "node scripts/build.mjs local",
+    "build:live": "node scripts/build.mjs live",
+    "serve": "node scripts/serve.mjs",
+    "dev": "npm run build && npm run serve",
+    "types": "tsc && tsc -p apps/landlord/tsconfig.worker.json",
+    "test": "vitest run packages",
+    "e2e": "playwright test",
+    "conformance": "node scripts/conformance.mjs local",
+    "conformance:live": "node scripts/conformance.mjs live",
+    "deploy": "node scripts/deploy.mjs",
+    "e2e:live": "SITES=live playwright test"
+  }
+}

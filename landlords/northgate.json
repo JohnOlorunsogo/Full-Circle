@@ -1,0 +1,9 @@
+{
+  "id": "northgate", "name": "Northgate Homes", "prefix": "NOR", "color": "#1f4e79",
+  "blurb": "Homes and neighbourhood services across Northgate.",
+  "households": [
+    { "name": "Amara", "visitor": true, "home": { "id": "NOR-104", "area": "Northgate", "bedrooms": 3, "floor": 2, "stepFree": false }, "needs": null },
+    { "name": "Jonah", "home": { "id": "NOR-021", "area": "Northgate", "bedrooms": 2, "floor": 0, "stepFree": true }, "needs": { "areas": ["Eastfield"], "minBedrooms": 2, "maxBedrooms": 2, "maxFloor": null, "stepFree": false } },
+    { "name": "Kemi", "home": { "id": "NOR-317", "area": "Northgate", "bedrooms": 1, "floor": 3, "stepFree": true }, "needs": { "areas": ["Harbourside"], "minBedrooms": 2, "maxBedrooms": 2, "maxFloor": null, "stepFree": false } }
+  ]
+}
