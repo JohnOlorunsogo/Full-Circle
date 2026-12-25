@@ -1,12 +1,12 @@
+import { signal } from "@preact/signals";
 import type { Home } from "@full-circle/core";
-import { Tag } from "@full-circle/ui";
-import { broken, landlordOf, needs, ring, rings, suitable, visitorHome } from "./search.ts";
+import { Building, Tag } from "@full-circle/ui";
+import { City } from "./City.tsx";
+import { agreed, broken, landlordOf, needs, proposal, ring, rings, suitable, visitorHome } from "./search.ts";
+import { CENTER, RADIUS, VIEW, arc, halfway, place, route } from "./track.ts";
 
-const R = 36; // percent of the stage width
-const point = (i: number, n: number) => {
-  const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
-  return { x: 50 + R * Math.cos(angle), y: 42 + R * Math.sin(angle) };
-};
+/** Counts requests to see the moves again. */
+const replay = signal(0);
 
 export function RingStage() {
   const closed = ring.value;
@@ -14,35 +14,75 @@ export function RingStage() {
   // Before a ring closes, show how far the search has got: your home, then one that suits you.
   const partial = [visitorHome, ...suitable.value.slice(0, 1)];
   const shown: Home[] = closed ?? snapped?.homes ?? partial;
-  const slots = closed || snapped ? shown.length : 3;
-  // Two or four homes put a tag at the very bottom, which hangs below the wire.
-  const height = slots === 3 ? 90 : 104;
+  const n = closed || snapped ? shown.length : 3;
   const state = closed ? "closed" : snapped ? "broken" : "open";
+  const lost = (h: Home | undefined) => !closed && !!h && !!snapped?.lost.includes(h.id);
+  const yes = (h: Home) => proposal.value?.answers[h.id] === "yes";
+  const moves = closed || snapped ? shown : shown.slice(0, -1);
+  // In a ring of two or four, one home stands right behind yours. Its nameplate goes above it, clear of your building.
+  const spots = shown.map((home, i) => ({ home, ...place(i, n), behind: i > 0 && i * 2 === n }));
+
   return (
-    <figure class="stage" data-state={state}>
-      <svg viewBox={`0 0 100 ${height}`} aria-hidden="true">
-        <g class="wire">
-          <circle class="wire-dark" cx="50" cy="42" r={R} pathLength={100} />
-          <circle class="wire-light" cx="50" cy="42" r={R} pathLength={100} />
-        </g>
-        {closed && shown.map((_, i) => {
-          const a = ((i + 0.5) / shown.length) * 360;
-          return <path class="way" d="M-0.9 -1.5 L0.9 0 L-0.9 1.5" transform={`translate(50 42) rotate(${a}) translate(0 ${-R}) `} />;
-        })}
-      </svg>
-      <ol style={{ aspectRatio: `100 / ${height}` }} aria-label={closed ? "Homes in this ring, in order" : snapped ? "Homes in the ring that opened" : "Homes so far"}>
-        {shown.map((home, i) => {
-          const { x, y } = point(i, slots);
-          const you = home.id === visitorHome.id;
-          const lost = snapped && !closed && snapped.lost.includes(home.id);
-          return (
-            <li key={home.id} class={lost ? "hung lost" : "hung"} style={{ left: `${x}%`, top: `${(y / height) * 100}%`, "--i": i }}>
-              <Tag home={home} tone={you ? "you" : landlordOf(home.id).id} title={you ? "Your home" : home.id} />
-            </li>
-          );
-        })}
-      </ol>
-      <figcaption><p role="status">{caption(closed, snapped)}</p></figcaption>
+    <figure class="stage" id="ring" data-state={state}>
+      <div class={spots.some((s) => s.behind) ? "scene tall" : "scene"}>
+        <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true">
+          <defs>
+            <radialGradient id="fade"><stop offset="0.72" stop-color="#fff" /><stop offset="1" stop-color="#000" /></radialGradient>
+            <mask id="dusk" maskUnits="userSpaceOnUse" x={-CENTER.x} y={-CENTER.y} width={VIEW.width} height={VIEW.height + 60}>
+              <ellipse cx="0" cy="0" rx={CENTER.x} ry={CENTER.y * 0.8} fill="url(#fade)" />
+            </mask>
+          </defs>
+          <City />
+          <g transform={`translate(${CENTER.x} ${CENTER.y}) scale(1 0.5)`}>
+            <circle class="deck-side" r={RADIUS} cy="30" />
+            <circle class="deck" r={RADIUS} />
+            <circle class="rail" r={RADIUS} />
+            {moves.map((h, i) => {
+              const cut = lost(h) || lost(shown[(i + 1) % n]);
+              return (
+                <g key={`${h.id}-${i}-${n}`} class={cut ? "move cut" : "move"} style={{ "--i": i }}>
+                  <path class="move-glow" d={arc(i, n)} pathLength={1} />
+                  <path class="move-line" d={arc(i, n)} pathLength={1} />
+                  <path class="way" d="M -13 11 L 0 -9 L 13 11" transform={`rotate(${halfway(i, n)}) translate(${RADIUS} 0) rotate(180)`} />
+                </g>
+              );
+            })}
+          </g>
+          {closed && (
+            <g class="travelers" key={`${closed.map((h) => h.id).join()}-${replay.value}-${agreed.value}`}>
+              {closed.map((h, i) => (
+                <g key={h.id} class="traveler" style={{ offsetPath: `path("${route(i, n)}")` }}>
+                  <ellipse class="traveler-shade" rx="19" ry="8" /><rect x="-15" y="-29" width="30" height="27" rx="9" /><rect class="traveler-window" x="-9" y="-23" width="18" height="9" rx="4" />
+                </g>
+              ))}
+            </g>
+          )}
+          {[...spots].sort((a, b) => a.y - b.y).map(({ home, x, y }) => (
+            <g key={home.id} class={lost(home) ? "home lost" : "home"} data-tone={landlordOf(home.id).id} data-you={home.id === visitorHome.id} data-yes={yes(home)} style={{ transform: `translate(${x}px, ${y}px)` }}>
+              <ellipse class="plaza-side" cy="9" rx="92" ry="46" /><ellipse class="plaza" rx="92" ry="46" />
+              <Building kind={landlordOf(home.id).building} tone={landlordOf(home.id).id} home={home} dark={lost(home)} />
+            </g>
+          ))}
+        </svg>
+        <ol aria-label={closed ? "Homes in this ring, in order" : snapped ? "Homes in the ring that opened" : "Homes so far"}>
+          {spots.map(({ home, x, y, behind }) => {
+            const you = home.id === visitorHome.id;
+            return (
+              <li key={home.id} class={`plate${lost(home) ? " lost" : ""}${behind ? " behind" : ""}`} style={{ left: `${(x / VIEW.width) * 100}%`, top: `${((behind ? y - 205 : y + 50) / VIEW.height) * 100}%` }}>
+                <Tag home={home} tone={you ? "you" : landlordOf(home.id).id} title={you ? "Your home" : home.id}>
+                  {yes(home) && <span class="said-yes">Said yes</span>}
+                </Tag>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <figcaption>
+        <p role="status">{caption(closed, snapped)}</p>
+        {closed
+          ? <button class="link watch" onClick={() => replay.value++}>Watch everyone move</button>
+          : <p class="soft key">Lit windows show the home's floor, one for each bedroom.</p>}
+      </figcaption>
     </figure>
   );
 }

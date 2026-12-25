@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { build } from "vite";
-import { readLandlords, readSites } from "./landlords.mjs";
+import { litColor, readLandlords, readSites } from "./landlords.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const at = (...parts) => path.join(ROOT, ...parts);
@@ -99,6 +99,13 @@ const bundle = (app) => build({
 for (const id of Object.keys(sites)) rmSync(at(DIST, id, "public"), { recursive: true, force: true });
 await Promise.all([bundle("full-circle"), bundle("landlord")]);
 
+const FONTS = {
+  text: "atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+  display: "anybody/files/anybody-latin-wdth-normal.woff2",
+};
+/** A small building in the landlord's color, with its lights on. */
+const icon = (tone, lit) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${lit}" d="M32 4l22 11-22 11L10 15z"/><path fill="${tone}" d="M10 15l22 11v35L10 50z"/><path fill="${tone}" d="M54 15L32 26v35l22-11z"/><path fill="#04202b" opacity=".4" d="M54 15L32 26v35l22-11z"/><path fill="#ffc95c" d="M14 28l6 3v9l-6-3zM23 32.500l6 3v9l-6-3zM35 35.500l6-3v9l-6 3z"/></svg>\n`;
+
 for (const l of built) {
   const out = at(DIST, l.id, "public");
   const { network } = l;
@@ -106,10 +113,12 @@ for (const l of built) {
   const values = { NAME: l.name, BLURB: l.blurb, NETWORK: network };
   write(path.join(out, "index.html"), fill(readFileSync(path.join(out, "index.html"), "utf8"), values));
   // Public facts only. Households and their needs go in the Worker, never in these files.
-  write(path.join(out, "site.json"), { id: l.id, name: l.name, blurb: l.blurb, fullCircle: sites["full-circle"], areas });
+  write(path.join(out, "site.json"), { id: l.id, name: l.name, blurb: l.blurb, building: l.building, fullCircle: sites["full-circle"], areas });
   write(path.join(out, "config.js"), `export const NAME = ${JSON.stringify(l.name)};\nexport const CALLERS = ${JSON.stringify([sites["full-circle"]])};\n`);
-  write(path.join(out, "theme.css"), `html:root { --brand: ${l.color}; --${l.id}: ${l.color}; }\n[data-tone="${l.id}"] { --tone: ${l.color}; }\n`);
-  write(path.join(out, "icon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="${l.color}" d="M10 2h12a7 7 0 0 1 7 7v18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a7 7 0 0 1 7-7z"/><circle cx="16" cy="8" r="3" fill="#fff"/><path fill="#fff" d="M7 14h18v12H7z"/></svg>\n`);
+  write(path.join(out, "theme.css"), `html:root { --brand: ${l.color}; --brand-lit: ${litColor(l.color)}; }\n[data-tone="${l.id}"] { --tone: ${l.color}; --lit: ${litColor(l.color)}; }\n`);
+  write(path.join(out, "icon.svg"), icon(l.color, litColor(l.color)));
+  // The confirmation window has no bundle, so its fonts need fixed names.
+  for (const [name, file] of Object.entries(FONTS)) cpSync(at("node_modules/@fontsource-variable", file), path.join(out, "fonts", `${name}.woff2`));
   finish(out, network, {
     hocon: fill(readFileSync(at("apps/landlord/network.hocon"), "utf8"), values),
     frames: [],
@@ -134,15 +143,16 @@ for (const l of built) {
 
 const out = at(DIST, "full-circle/public");
 cpSync(at(DIST, ".base/full-circle"), out, { recursive: true });
+write(path.join(out, "index.html"), fill(readFileSync(path.join(out, "index.html"), "utf8"), { URL: sites["full-circle"] }));
 const visitor = built.flatMap((l) => l.households.map((h) => ({ ...h, landlord: l.id }))).find((h) => h.visitor);
 write(path.join(out, "site.json"), {
   areas,
-  landlords: landlords.map((l) => ({ id: l.id, name: l.name, prefix: l.prefix, color: l.color, url: l.url })),
+  landlords: landlords.map((l) => ({ id: l.id, name: l.name, prefix: l.prefix, color: l.color, building: l.building, url: l.url })),
   visitor: { landlord: visitor.landlord, home: visitor.home },
   // For the labelled demo guide only. The search never uses names.
   demoPeople: built.flatMap((l) => l.households.map((h) => ({ name: h.name, home: h.home.id, landlord: l.id }))),
 });
-write(path.join(out, "theme.css"), `html:root {\n${landlords.map((l) => `  --${l.id}: ${l.color};`).join("\n")}\n}\n${landlords.map((l) => `[data-tone="${l.id}"] { --tone: var(--${l.id}); }`).join("\n")}\n`);
+write(path.join(out, "theme.css"), `${landlords.map((l) => `[data-tone="${l.id}"] { --tone: ${l.color}; --lit: ${litColor(l.color)}; }`).join("\n")}\n`);
 const partners = landlords.map((l) => ({ ...l, networkUrl: `${l.url}/${l.network}` }));
 finish(out, "full_circle", {
   hocon: fill(readFileSync(at("apps/full-circle/network.hocon"), "utf8"), {
@@ -154,7 +164,7 @@ finish(out, "full_circle", {
   }),
   frames: landlords.map((l) => l.url),
   manifest: manifest({
-    brand: "Full Circle guide", network: "full_circle", front: "guide", color: "#16262e", peers: landlords.map((l) => l.url),
+    brand: "Full Circle guide", network: "full_circle", front: "guide", color: "#0b4f63", peers: landlords.map((l) => l.url),
     description: "Tell me what you need from your next home, and I'll help you find a ring of swaps across landlords.",
     queries: [
       "I can't manage stairs any more. I need a two-bed on the ground floor in Eastfield, near my daughter.",

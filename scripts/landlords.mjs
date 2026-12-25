@@ -16,6 +16,19 @@ function contrastWithWhite(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
 }
+/** The landlord's color, lightened until it reads clearly on the dark pages. */
+export function litColor(hex) {
+  let mix = hex;
+  for (let share = 0; share <= 1 && contrastWithWhite(mix) > 1.95; share += 0.02) {
+    mix = `#${[1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16);
+      // Brighten first, which keeps the hue, then add white.
+      const bright = Math.min(255, c * (1 + share * 2.2));
+      return Math.round(bright + (255 - bright) * share).toString(16).padStart(2, "0");
+    }).join("")}`;
+  }
+  return mix;
+}
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, "Use a color such as #2d6a4f.")
   .refine((c) => contrastWithWhite(c) >= 4.5, "This color is too light for white text. Pick a darker one.");
 /** A bare https origin, or a local address for testing. */
@@ -29,6 +42,8 @@ const shared = {
   name: z.string().min(2).max(40).regex(/^[\p{L}\p{N} .,'’&()-]+$/u, "Use letters, digits, spaces and simple punctuation."),
   prefix: z.string().regex(/^[A-Z]{3}$/, "Use three capital letters."),
   color,
+  /** What its homes look like. Drawn by packages/ui/src/Building.tsx. */
+  building: z.enum(["tower", "terrace", "wharf", "court"]).default("tower"),
 };
 const builtHere = z.strictObject({
   ...shared,

@@ -60,6 +60,7 @@ npm run dev
 | `npm run e2e` | The whole story in a browser, plus privacy, failures and layout |
 | `npm run conformance` | The organisers' Stage 1 check on every local site |
 | `npm run types` | Type checks |
+| `node scripts/preview-image.mjs` | Retakes the picture shown when someone shares the link |
 | `npm run deploy` | Publishes every site to Cloudflare. See the [kit](kit/README.md) for the first time |
 | `npm run conformance:live`, `npm run e2e:live` | The same checks on the published sites |
 
@@ -81,7 +82,7 @@ The [landlord kit](kit/README.md) has two paths: build a new demo landlord from 
 | `kit` | How another landlord joins |
 | `e2e` | Browser tests |
 
-The sites use Preact and TypeScript. Each landlord's server is a Cloudflare Worker with its own storage, separate for every landlord and every demo visitor.
+The sites use Preact and TypeScript. The buildings, city and ring are drawn in code from each home's own facts: the lit windows are on its floor, one for each bedroom, and a step-free home has a ramp. Each landlord's server is a Cloudflare Worker with its own storage, separate for every landlord and every demo visitor.
 
 ## Limits
 

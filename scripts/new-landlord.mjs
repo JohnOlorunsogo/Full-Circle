@@ -24,7 +24,7 @@ if (live) sites.live[id] = `https://${id}-swaps.${live[1]}`;
 
 const elsewhere = areas.find((a) => a !== area) ?? area;
 const landlord = {
-  id, name, prefix, color, blurb: `Homes in ${area}, and the people who look after them.`,
+  id, name, prefix, color, building: "tower", blurb: `Homes in ${area}, and the people who look after them.`,
   households: [
     { name: "Sam", home: { id: `${prefix}-101`, area, bedrooms: 2, floor: 0, stepFree: true }, needs: { areas: [elsewhere], minBedrooms: 2, maxBedrooms: 3, maxFloor: null, stepFree: false } },
     { name: "Noor", home: { id: `${prefix}-204`, area, bedrooms: 3, floor: 2, stepFree: false }, needs: { areas: [area, elsewhere], minBedrooms: 1, maxBedrooms: 2, maxFloor: 1, stepFree: false } },

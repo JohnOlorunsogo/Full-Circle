@@ -1,9 +1,10 @@
+import { Street } from "@full-circle/ui";
 import { approve, asking, decline, landlordOf, needs, replies, site, stopAsking, visitorHome, type Landlord } from "./search.ts";
 
 export function Landlords() {
   return (
     <section class="landlords" aria-labelledby="landlords-heading">
-      <h2 id="landlords-heading">Ask landlords</h2>
+      <h2 id="landlords-heading" tabIndex={-1}>Ask landlords</h2>
       {!needs.value && <p>Save what you need first.</p>}
       <ul>{site.landlords.map((l) => <Row key={l.id} landlord={l} />)}</ul>
     </section>
@@ -24,7 +25,8 @@ function Row({ landlord: l }: { landlord: Landlord }) {
   return (
     <li data-tone={l.id} data-status={reply.status}>
       <div class="landlord">
-        <div><h3>{l.name}</h3><p role="status">{words}</p></div>
+        <Street homes={reply.homes} kind={l.building} tone={l.id} />
+        <div class="landlord-words"><h3>{l.name}</h3><p role="status">{words}</p></div>
         {(reply.status === "idle" || reply.status === "declined") && !card && (
           <button class="quiet" disabled={!needs.value} aria-label={`Ask ${l.name}`} onClick={() => (asking.value = l.id)}>Ask</button>
         )}

@@ -1,4 +1,4 @@
-import { homeWords } from "@full-circle/ui";
+import { Street, homeWords } from "@full-circle/ui";
 import { agreed, checkSend, dropProposal, landlordById, landlordOf, proposal, proposalOpen, sendTo, visitorHome } from "./search.ts";
 
 const ANSWERS = { waiting: "Waiting for an answer", yes: "Said yes", no: "Said no", expired: "Didn't answer in time" };
@@ -19,7 +19,8 @@ export function ProposalPanel() {
           return (
             <li data-tone={id} key={id}>
               <div class="landlord">
-                <div>
+                <Street homes={p.ring.filter((h) => landlordOf(h.id).id === id)} kind={l.building} tone={id} />
+                <div class="landlord-words">
                   <h3>{l.name}</h3>
                   {p.ring.filter((h) => landlordOf(h.id).id === id).map((h) => (
                     <p>{h.id === visitorHome.id ? "You" : h.id}: {send.state === "sent" ? ANSWERS[p.answers[h.id] ?? "waiting"] : homeWords(h)}</p>

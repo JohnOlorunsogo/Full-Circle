@@ -1,5 +1,5 @@
 {
-  "id": "eastfield", "name": "Eastfield Council", "prefix": "EAS", "color": "#2d6a4f",
+  "id": "eastfield", "name": "Eastfield Council", "prefix": "EAS", "color": "#2d6a4f", "building": "terrace",
   "blurb": "Council homes in Eastfield, and the people who look after them.",
   "households": [
     { "name": "Ben", "home": { "id": "EAS-212", "area": "Eastfield", "bedrooms": 2, "floor": 0, "stepFree": true }, "needs": { "areas": ["Harbourside"], "minBedrooms": 1, "maxBedrooms": 2, "maxFloor": null, "stepFree": false } },

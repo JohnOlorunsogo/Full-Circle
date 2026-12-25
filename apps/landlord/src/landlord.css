@@ -1,17 +1,38 @@
-:root { background: var(--panel); }
-.demo { background: var(--you); padding: 0.75rem max(1.25rem, calc(50vw - 32rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
-.demo button { min-height: 2.5rem; padding: 0.4rem 0.9rem; border-color: var(--ink); background: var(--ink); }
+/* Each landlord's site has a sky in its own color, over the same night ground. */
+:root { --sky: color-mix(in oklab, var(--brand) 78%, black); --line: color-mix(in oklab, var(--brand-lit) 40%, var(--ground)); }
+.demo { background: var(--paper); color: var(--ink); padding: 0.75rem max(1.25rem, calc(50vw - 34rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.demo button { min-height: 2.5rem; padding: 0.4rem 0.9rem; border-color: var(--ink); background: var(--ink); color: #fff; }
+.demo button:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); color: #fff; }
 .demo button.quiet { background: transparent; color: var(--ink); }
+.demo button.quiet:hover:not(:disabled) { background: #fff; color: var(--ink); }
+.demo :focus-visible { outline-color: var(--brand); }
 .people { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.top { background: var(--brand); color: #fff; padding: 1.1rem max(1.25rem, calc(50vw - 32rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; align-items: baseline; }
-.top strong { font-size: 1.35rem; }
-main, .assistant { max-width: 66.5rem; margin: 0 auto; padding: 2.5rem 1.25rem; display: grid; gap: 2.25rem; }
-.intro, .tenant, .rules { display: grid; gap: 0.75rem; justify-items: start; }
-.tenant h2 { margin-top: 1.25rem; }
-.homes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.25rem; }
-.tag-hole { background: var(--panel); }
-.rules dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem 2rem; width: 100%; }
+.top { background: var(--brand); padding: 1.1rem max(1.25rem, calc(50vw - 34rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; align-items: center; }
+.top strong { font-family: "Anybody Variable", sans-serif; font-size: 1.2rem; font-weight: 640; font-stretch: 112%; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; padding-bottom: 2.75rem; }
+main > *, .assistant { padding-inline: max(1.25rem, calc(50% - 34rem)); }
+main > .error { padding-top: 1.25rem; }
+.sky { background: var(--sky); padding-top: 2.75rem; padding-bottom: 2.5rem; display: grid; gap: 0.75rem; justify-items: start; }
+.sky .tag { background: color-mix(in oklab, var(--brand) 62%, black); }
+.tenant, .rules { display: grid; gap: 0.75rem; justify-items: start; }
+
+/* The landlord's homes stand on one street. */
+.homes { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2rem 1.5rem; }
+.homes li { display: grid; justify-items: center; width: 11rem; }
+.homes .street { width: 11rem; height: auto; display: block; margin-bottom: -0.5rem; }
+.homes .tag { width: 100%; }
+.home-now { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 2rem; padding-block: 1.75rem 0.5rem; }
+.home-now .street { width: 9.5rem; height: auto; }
+.home-now div { display: grid; gap: 0.75rem; padding-bottom: 1.25rem; flex: 1 1 18rem; }
+
+.columns { margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2.5rem 4rem; width: 100%; align-items: start; }
+.columns > section { display: grid; gap: 0.75rem; justify-items: start; }
+.rules dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem 2rem; width: 100%; }
 .rules dt { font-weight: 700; }
-.rules dd { margin: 0; }
-.proposal { background: var(--paper); border-left: 0.5rem solid var(--brand); padding: 1.1rem 1.25rem; display: grid; gap: 0.6rem; width: 100%; max-width: 42rem; }
-.assistant { gap: 0.75rem; }
+.rules dd { margin: 0; color: var(--soft); }
+.proposal { background: var(--panel); border-radius: 1rem; padding: 1.25rem; display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.5rem; width: 100%; max-width: 48rem; animation: open 0.35s var(--ease); }
+.proposal .street { width: 7.5rem; height: auto; flex: none; }
+.proposal > div { display: grid; gap: 0.6rem; flex: 1 1 18rem; }
+.proposal h3 { font-size: 1.2rem; }
+.assistant { background: var(--panel); padding-block: 2.75rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+#agent-app { margin-top: 0.75rem; }

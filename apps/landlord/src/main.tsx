@@ -1,12 +1,12 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sessionCode, newSessionCode, type Home, type Needs } from "@full-circle/core";
-import { NeedsForm, Tag, bootAssistant, homeWords, needsWords } from "@full-circle/ui";
+import { NeedsForm, Street, Tag, type BuildingKind, bootAssistant, homeWords, needsWords } from "@full-circle/ui";
 import type { Household, HouseholdProposal } from "../worker/types.ts";
 import "@full-circle/ui/base.css";
 import "./landlord.css";
 
-type Site = { id: string; name: string; blurb: string; fullCircle: string; areas: string[] };
+type Site = { id: string; name: string; blurb: string; building: BuildingKind; fullCircle: string; areas: string[] };
 type Person = Household & { proposals: HouseholdProposal[] };
 type Rule = { title: string; text: string };
 declare global { var landlordSession: string | undefined; }
@@ -66,14 +66,14 @@ function Page({ site, rules }: { site: Site; rules: Rule[] }) {
       </header>
       <main>
         {error && <p class="error" role="alert">{error}</p>}
-        {person ? <Tenant person={person} act={act} landlord={site.name} areas={site.areas} /> : (
+        {person ? <Tenant person={person} act={act} site={site} /> : (
           <>
-            <section class="intro">
+            <section class="sky">
               <h1>Homes open to swaps</h1>
               <p>{site.blurb}</p>
+              {people && open.length === 0 && <p>No homes are open to swaps at the moment.</p>}
+              <ul class="homes">{open.map((h) => <li key={h.id}><Street homes={[h]} kind={site.building} tone={site.id} /><Tag home={h} tone={site.id} /></li>)}</ul>
             </section>
-            {people && open.length === 0 && <p>No homes are open to swaps at the moment.</p>}
-            <ul class="homes">{open.map((h) => <li><Tag home={h} tone={site.id} /></li>)}</ul>
           </>
         )}
         <section class="rules">
@@ -91,13 +91,17 @@ function Page({ site, rules }: { site: Site; rules: Rule[] }) {
 
 const ANSWERS = { waiting: "Waiting for your answer", yes: "You said yes", no: "You said no", expired: "Expired with no agreement" };
 
-function Tenant({ person, act, landlord, areas }: { person: Person; act: (name: string, body: object) => void; landlord: string; areas: string[] }) {
+function Tenant({ person, act, site }: { person: Person; act: (name: string, body: object) => void; site: Site }) {
+  const { name: landlord, areas } = site;
   const [saved, setSaved] = useState(false);
   const home = person.home.id;
   return (
-    <section class="tenant">
-      <h1>{person.name}'s swap page</h1>
-      <p>Your home is {home}: {homeWords(person.home)}.</p>
+    <>
+      <section class="sky home-now">
+        <Street homes={person.withdrawn ? [] : [person.home]} kind={site.building} tone={site.id} />
+        <div><h1>{person.name}'s swap page</h1><p>Your home is {home}: {homeWords(person.home)}.</p></div>
+      </section>
+      <section class="tenant">
 
       <h2>Swap proposals</h2>
       {person.proposals.length === 0 && <p>No one has proposed a swap yet. New proposals show up here.</p>}
@@ -117,20 +121,25 @@ function Tenant({ person, act, landlord, areas }: { person: Person; act: (name: 
       ))}
 
       {person.needs ? (
-        <>
+        <div class="columns">
+          <section>
           <h2>What you need</h2>
           <p>{needsWords(person.needs)}. Only {landlord} can see this.</p>
           <NeedsForm needs={person.needs} areas={areas} idPrefix="tenant" submitLabel="Save what I need" onChange={() => setSaved(false)}
             onSubmit={(needs: Needs) => { act("demo/needs", { home, needs }); setSaved(true); }} />
           <p role="status">{saved ? "Saved." : ""}</p>
+          </section>
+          <section>
           <h2>{person.withdrawn ? "You're not open to swaps" : "Leave swaps"}</h2>
           <p>{person.withdrawn ? "Other sites can't see your home." : "Your home stops showing on other sites, and open proposals are turned down."}</p>
           <button class={person.withdrawn ? "" : "quiet"} onClick={() => act("demo/withdraw", { home, withdrawn: !person.withdrawn })}>
             {person.withdrawn ? "Open my home to swaps again" : "Withdraw my home"}
           </button>
-        </>
+          </section>
+        </div>
       ) : <p>{person.name} is searching on Full Circle. What they need stays in their browser, so {landlord} doesn't have it.</p>}
-    </section>
+      </section>
+    </>
   );
 }
 

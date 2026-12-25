@@ -43,6 +43,7 @@ This writes `landlords/riverside.json` with two made-up households, and picks an
 
 - Floor `0` is the ground floor. `maxFloor: null` means any floor.
 - Use made-up people only. This file goes into the landlord's own server, never into its public pages, but it is still in the repo.
+- `"building"` picks how your homes are drawn: `tower`, `terrace`, `wharf` or `court`.
 - Leave `"visitor": true` where it is, in Northgate's file. It marks the person the demo follows.
 
 The build checks the file and tells you what to fix.
@@ -122,7 +123,7 @@ It reads your homes and tries things that must fail, such as an unknown site ask
 
 ```json
 {
-  "id": "yourname", "name": "Your Homes", "prefix": "YOU", "color": "#7a2048",
+  "id": "yourname", "name": "Your Homes", "prefix": "YOU", "color": "#7a2048", "building": "tower",
   "site": "https://your-site.example",
   "network": "your_network_name",
   "areas": ["Riverside"]

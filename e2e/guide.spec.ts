@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { newSession } from "./helpers.ts";
+import { newSession, start } from "./helpers.ts";
 
 type Page = { draft(needs: object): object };
 
@@ -23,4 +23,19 @@ test("a draft from the guide fills the form, even after the visitor edits it, an
   await expectDraft();
   await expect(page.locator(".drafted")).toBeVisible();
   await expect(page.getByText(/^Searching for/)).toHaveCount(0);
+});
+
+test("the form folds away once saved, and a draft from the guide opens it again without changing the search", async ({ page }) => {
+  await start(page);
+  await expect(page.getByText("Searching for 2 bedrooms, ground floor only, in Eastfield.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask landlords" })).toBeFocused();
+  await expect(page.locator("#you-min")).toHaveCount(0);
+  const saved = () => page.evaluate(() => ((globalThis as unknown as { fullCircle: { state(): { needs: { areas: string[] } } } }).fullCircle).state().needs.areas);
+  await page.evaluate(() =>
+    ((globalThis as unknown as { fullCircle: Page }).fullCircle).draft({ areas: ["Harbourside"], minBedrooms: 1, maxBedrooms: 3, stepFree: true, maxFloor: 1 }));
+  await expect(page.locator(".drafted")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Harbourside" })).toBeChecked();
+  expect(await saved()).toEqual(["Eastfield"]);
+  await page.getByRole("button", { name: "Update my search" }).click();
+  expect(await saved()).toEqual(["Harbourside"]);
 });

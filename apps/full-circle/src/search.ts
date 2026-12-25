@@ -4,11 +4,12 @@ import {
   MAX_HOMES_PER_CHECK, checkFitsReply, findRings, fits, homeSchema, listHomesReply, newSessionCode, proposalStatusReply, relax,
   sessionCode, type Answer, type Home, type Move, type Needs,
 } from "@full-circle/core";
+import { BUILDINGS } from "@full-circle/ui";
 import { LandlordBridge, WindowBlocked } from "./bridge.ts";
 
 const siteSchema = z.object({
   areas: z.array(z.string()),
-  landlords: z.array(z.object({ id: z.string(), name: z.string(), prefix: z.string(), color: z.string(), url: z.url() })),
+  landlords: z.array(z.object({ id: z.string(), name: z.string(), prefix: z.string(), color: z.string(), building: z.enum(BUILDINGS), url: z.url() })),
   visitor: z.object({ landlord: z.string(), home: homeSchema }),
   demoPeople: z.array(z.object({ name: z.string(), home: z.string(), landlord: z.string() })),
 });
@@ -36,6 +37,8 @@ export const draftedByGuide = signal(false);
 /** Counts the guide's drafts, so a repeated draft still replaces what the visitor typed since. */
 export const draftCount = signal(0);
 export const needs = signal<Needs | null>(null);
+/** The form folds away once saved, so the landlords and the ring fit on one screen. */
+export const editing = signal(true);
 export const replies = signal<Record<string, Reply>>(Object.fromEntries(site.landlords.map((l) => [l.id, empty("idle")])));
 /** The landlord whose consent card is open. */
 export const asking = signal<string | null>(null);
@@ -88,7 +91,7 @@ export function chooseRing(next: Home[]) {
 }
 
 export function confirmNeeds(next: Needs) {
-  batch(() => { draft.value = next; needs.value = next; draftedByGuide.value = false; broken.value = null; proposal.value = null; excluded.value = new Set(); });
+  batch(() => { draft.value = next; needs.value = next; editing.value = false; draftedByGuide.value = false; broken.value = null; proposal.value = null; excluded.value = new Set(); });
   updateRing();
 }
 

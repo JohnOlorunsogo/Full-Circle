@@ -1,13 +1,15 @@
 import { render } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import { NeedsForm, bootAssistant, homeWords, needsWords } from "@full-circle/ui";
+import { BrowserArt, GuideArt, LandlordArt } from "./art.tsx";
 import { Landlords } from "./Landlords.tsx";
 import { ProposalPanel } from "./Proposal.tsx";
 import { RingStage } from "./Ring.tsx";
 import {
-  chooseRing, confirmNeeds, draft, draftCount, draftedByGuide, landlordById, landlordOf, needs, proposal, prepareProposal, replies,
+  broken, chooseRing, confirmNeeds, draft, draftCount, draftedByGuide, editing, landlordById, landlordOf, needs, proposal, prepareProposal, proposalOpen, replies,
   ring, rings, asking, session, site, suggestions, suitable, visitorHome,
 } from "./search.ts";
-import type { Home, NeedName } from "@full-circle/core";
+import type { Home, NeedName, Needs } from "@full-circle/core";
 import "@full-circle/ui/base.css";
 import "./full-circle.css";
 
@@ -56,52 +58,105 @@ function Result() {
   );
 }
 
+/** On a phone the ring is above the list of landlords, so say when it closes and neither it nor its steps are in view. */
+function RingNotice() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const seen = new Set<Element>();
+    const watch = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      setAway(seen.size === 0);
+    }, { rootMargin: "0px 0px -72px" });
+    for (const part of ["#ring", ".result"]) watch.observe(document.querySelector(part)!);
+    return () => watch.disconnect();
+  }, []);
+  if (!away || proposalOpen.value || (!ring.value && !broken.value)) return null;
+  return <a class="notice" href="#ring">{ring.value ? "Your ring is closed. See it" : "Your ring has opened. See why"}</a>;
+}
+
+function NeedsPanel() {
+  const save = (next: Needs) => {
+    confirmNeeds(next);
+    // The form is about to fold away, so move on to the next step.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>("#landlords-heading")!.focus());
+  };
+  return (
+    <section class="you" id="needs" aria-labelledby="needs-heading">
+      <h2 id="needs-heading">What you need</h2>
+      {editing.value ? (
+        <>
+          <p>You live in {visitorHome.id}: {homeWords(visitorHome)}. Your landlord is {landlordById(site.visitor.landlord).name}.</p>
+          {draftedByGuide.value && <p class="drafted" role="status">The guide filled this in from what you wrote. Check it, then save.</p>}
+          <NeedsForm key={draftCount.value} needs={draft.value} areas={site.areas} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={save} />
+        </>
+      ) : needs.value && (
+        <div class="saved">
+          <p role="status">Searching for {needsWords(needs.value)}.</p>
+          <button class="link" onClick={() => (editing.value = true)}>Change what I need</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function App() {
   return (
     <>
       <header class="top">
-        <a class="wordmark" href="./">Full Circle</a>
-        <nav aria-label="On this page"><a href="#assistant">Ask the guide</a><a href="#privacy">What's shared</a><a href="#demo">Demo guide</a></nav>
+        <a class="wordmark" href="./"><img src="./icon.svg" alt="" width="36" height="36" />Full Circle</a>
+        <nav aria-label="On this page"><a href="#demo">Demo guide</a><a href="#privacy">What's shared</a><a href="#assistant">Ask the guide</a></nav>
       </header>
       <main>
         <div class="intro">
           <h1>Home swaps no two families could make alone</h1>
           <p>You need someone's home, but they don't need yours. Full Circle asks different landlords and finds a ring where everyone moves.</p>
         </div>
-        <section class="you" id="needs" aria-labelledby="needs-heading">
-          <h2 id="needs-heading">What you need</h2>
-          <p>You live in {visitorHome.id}: {homeWords(visitorHome)}. Your landlord is {landlordById(site.visitor.landlord).name}.</p>
-          {draftedByGuide.value && <p class="drafted" role="status">The guide filled this in from what you wrote. Check it, then save.</p>}
-          <NeedsForm key={draftCount.value} needs={draft.value} areas={site.areas} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={confirmNeeds} />
-          {needs.value && <p role="status">Searching for {needsWords(needs.value)}.</p>}
-        </section>
+        <NeedsPanel />
         <Landlords />
         <div class="ring-side"><RingStage /><Result /></div>
       </main>
-      <section class="band" id="privacy">
-        <h2>What's shared, and with whom</h2>
-        <div class="columns">
-          <p>Each landlord keeps its own site and its own records. There is no shared list of tenants.</p>
-          <p>Landlords you approve get the bedrooms, floor, area and step-free access of your home, and of homes other approved landlords have listed. They answer "fits" or "doesn't fit".</p>
-          <p>What you need, and why, stays in this browser. If you use the guide, the AI provider you choose sees what you type.</p>
-          <p>Full Circle never approves a swap. Each household must agree, then get written permission from its own landlord.</p>
+      <RingNotice />
+      <section class="band demo-guide" id="demo" aria-labelledby="demo-heading">
+        <div>
+          <h2 id="demo-heading">Demo guide</h2>
+          <p>Every person, home and landlord here is made up. You are Amara. Your demo code is {session}, and nobody else's changes reach you.</p>
         </div>
-      </section>
-      <section class="band demo-guide" id="demo">
-        <h2>Demo guide</h2>
-        <p>Every person, home and landlord here is made up. You are Amara. Your demo code is {session}, and nobody else's changes reach you.</p>
         <ol>
           <li>Save what you need, then ask Eastfield Council. A home suits you, but nobody there needs yours.</li>
           <li>Ask Harbour Housing. The ring closes.</li>
           <li>Open Ben's page and withdraw his home. Come back here, and the ring opens.</li>
           <li>Ask Millbrook Trust. A new ring closes through Dana. Propose it, then say yes as each person.</li>
         </ol>
-        <p>Play any household on its landlord's own site. You can also change what they need and watch the ring change.</p>
-        <ul class="people">
-          {site.demoPeople.map((p) => (
-            <li><a href={`${landlordById(p.landlord).url}/?demo=${session}&as=${p.home}`} target="_blank">{p.name}, {p.home}</a></li>
-          ))}
-        </ul>
+        <div>
+          <h3>Play any household</h3>
+          <p>Each page opens on that landlord's own site. You can change what a household needs there and watch the ring change.</p>
+          <ul class="people">
+            {site.demoPeople.map((p) => (
+              <li><a data-tone={p.landlord} href={`${landlordById(p.landlord).url}/?demo=${session}&as=${p.home}`} target="_blank">{p.name}, {p.home}</a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section class="band" id="privacy" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">What's shared, and with whom</h2>
+        <div class="shared">
+          <article>
+            <BrowserArt />
+            <h3>This browser</h3>
+            <p>Keeps what you need, and why. It works out the rings here, from facts about homes and answers of "fits" or "doesn't fit".</p>
+          </article>
+          <article>
+            <LandlordArt />
+            <h3>Landlords you allow</h3>
+            <p>Get the bedrooms, floor, area and step-free access of your home, and of homes other allowed landlords have listed. They never get what you need. Each keeps its own site and records.</p>
+          </article>
+          <article>
+            <GuideArt />
+            <h3>Your AI provider</h3>
+            <p>Sees what you type to the guide, and what the guide reads from this page. If you don't use the guide, it sees nothing.</p>
+          </article>
+        </div>
+        <p>Full Circle never approves a swap. Each household must agree, then get written permission from its own landlord.</p>
       </section>
     </>
   );
@@ -131,6 +186,7 @@ globalThis.fullCircle = {
     draft.value = next;
     draftedByGuide.value = true;
     draftCount.value++;
+    editing.value = true;
     document.querySelector("#needs")!.scrollIntoView({ behavior: "smooth", block: "center" });
     return { ok: true, waitingForVisitor: "The form is filled in. Nothing is saved until the visitor checks it and presses the button." };
   },
