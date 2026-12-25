@@ -1,6 +1,6 @@
 import type { Needs } from "@full-circle/core";
 import { useEffect, useState } from "preact/hooks";
-import { bedroomWords } from "./words.ts";
+import { bedroomWords, sizeWords } from "./words.ts";
 
 type Props = { needs: Needs; areas: string[]; submitLabel: string; onSubmit: (needs: Needs) => void; onChange?: () => void; idPrefix: string };
 
@@ -10,7 +10,9 @@ export function NeedsForm({ needs, areas, submitLabel, onSubmit, onChange, idPre
   const [draft, setDraft] = useState(needs);
   const [error, setError] = useState("");
   // A draft from the assistant, or a change made elsewhere, replaces the form.
-  useEffect(() => { setDraft(needs); setError(""); }, [JSON.stringify(needs)]);
+  useEffect(() => { setDraft(needs); setError(""); setFirst(null); }, [JSON.stringify(needs)]);
+  /** The size just picked, while the next tap can still stretch it into a range. */
+  const [first, setFirst] = useState<number | null>(null);
   const change = (part: Partial<Needs>) => { setDraft({ ...draft, ...part }); setError(""); onChange?.(); };
   const submit = (event: Event) => {
     event.preventDefault();
@@ -18,23 +20,25 @@ export function NeedsForm({ needs, areas, submitLabel, onSubmit, onChange, idPre
     onSubmit(draft);
   };
   const { minBedrooms: min, maxBedrooms: max } = draft;
-  /** The sizes are always a run, such as 1 to 3. Choosing one outside it stretches the run; clearing one cuts it there. */
-  const size = (n: number, box: HTMLInputElement) => {
-    if (box.checked) return change({ minBedrooms: Math.min(min, n), maxBedrooms: Math.max(max, n) });
-    if (min === max) return void (box.checked = true);
-    change(n === min ? { minBedrooms: n + 1 } : { maxBedrooms: n - 1 });
+  /** One tap picks a size. A tap on another size makes a range between them. The tap after that starts again. */
+  const pick = (n: number) => {
+    const range = first !== null && first !== n;
+    setFirst(range ? null : n);
+    change(range ? { minBedrooms: Math.min(first, n), maxBedrooms: Math.max(first, n) } : { minBedrooms: n, maxBedrooms: n });
   };
+  const sizes = Array.from({ length: Math.max(5, needs.maxBedrooms, max) + 1 }, (_, n) => n);
+  const hint = first !== null ? "Tap another for a range" : min !== max ? sizeWords(draft) : "Tap one size";
   const floors = draft.maxFloor !== null && draft.maxFloor > 3 ? [...FLOORS, [draft.maxFloor, `${draft.maxFloor}th`] as (typeof FLOORS)[number]] : FLOORS;
   return (
     <form class="needs" onSubmit={submit} aria-describedby={error ? `${idPrefix}-error` : undefined}>
-      <fieldset>
-        <legend>Bedrooms <span class="soft">Pick one size or a few</span></legend>
-        <div class="segments">
-          {[0, 1, 2, 3, 4, 5].map((n) => (
-            <label key={n}><input type="checkbox" aria-label={bedroomWords(n)} checked={n >= min && n <= max} onChange={(e) => size(n, e.currentTarget)} /><span>{n === 0 ? "Studio" : n}</span></label>
+      <div role="group" aria-labelledby={`${idPrefix}-sizes`}>
+        <div class="size-head"><span class="legend" id={`${idPrefix}-sizes`}>Bedrooms</span><span class="soft" role="status">{hint}</span></div>
+        <div class="segments sizes">
+          {sizes.map((n) => (
+            <button key={n} type="button" aria-label={bedroomWords(n)} aria-pressed={n >= min && n <= max} onClick={() => pick(n)}>{n === 0 ? "Studio" : n}</button>
           ))}
         </div>
-      </fieldset>
+      </div>
       <fieldset>
         <legend>Highest floor</legend>
         <div class="segments">

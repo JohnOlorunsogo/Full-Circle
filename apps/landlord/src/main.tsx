@@ -148,7 +148,7 @@ function Tenant({ person, act, site }: { person: Person; act: (name: string, bod
         <div class="columns">
           <section class="card">
           <h2>What you need</h2>
-          <p>{needsWords(person.needs)}. Only {landlord} can see this.</p>
+          <p class="needs-now">{needsWords(person.needs)}. Only {landlord} can see this.</p>
           <NeedsForm needs={person.needs} areas={areas} idPrefix="tenant" submitLabel="Save what I need" onChange={() => setSaved(false)}
             onSubmit={(needs: Needs) => { act("demo/needs", { home, needs }); setSaved(true); }} />
           <p role="status">{saved ? "Saved." : ""}</p>

@@ -32,6 +32,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; paddi
 .proposal h3 { font-size: 1.35rem; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.25rem; align-items: start; }
 .columns > section { padding: 1.35rem 1.5rem 1.5rem; display: grid; gap: 0.9rem; min-width: 0; }
+.needs-now::first-letter { text-transform: uppercase; }
 .columns > section > button { justify-self: start; }
 .rules dl { margin: 0.3rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem 2.5rem; width: 100%; }
 .rules dt { font: 620 1.1rem/1.3 var(--display); }

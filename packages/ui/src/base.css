@@ -99,8 +99,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* What a household needs */
 .needs { display: grid; gap: 0.95rem; }
 .needs fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.needs legend { padding: 0 0 0.35rem; font-weight: 600; }
-.needs legend .soft { font-weight: 400; margin-left: 0.35rem; }
+.needs legend, .needs .legend { padding: 0 0 0.35rem; font-weight: 600; }
+.size-head { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
+/* On a very narrow phone the hint always has its own line, so the sizes don't move between taps. */
+@media (max-width: 23rem) { .size-head [role="status"] { flex-basis: 100%; } }
 .segments { display: flex; background: var(--fill); border-radius: 0.85rem; padding: 0.25rem; }
 .segments label { flex: 1 1 auto; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
@@ -111,9 +113,13 @@ button:disabled { opacity: 0.5; cursor: default; }
 .segments input:hover + span, .chips input:hover + span { background: var(--press); }
 .segments input:checked + span, .chips input:checked + span { background: var(--main); color: var(--on-main); font-weight: 600; }
 .segments input:focus-visible + span, .chips input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
-/* Sizes next to each other join up, because they are a run. */
-.segments label:has([type="checkbox"]:checked) + label:has([type="checkbox"]:checked) span { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.segments label:has([type="checkbox"]:checked):has(+ label > :checked) span { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.sizes { flex-wrap: wrap; }
+.sizes button { flex: 1 1 auto; min-height: 2.5rem; padding: 0 0.6rem; border-radius: 0.65rem; background: none; color: inherit; font-weight: inherit; }
+.sizes button:hover:not(:disabled) { background: var(--press); }
+.sizes button[aria-pressed="true"], .sizes button[aria-pressed="true"]:hover { background: var(--main); color: var(--on-main); font-weight: 600; }
+/* Sizes next to each other join up, because they are a range. */
+.sizes [aria-pressed="true"] + [aria-pressed="true"] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.sizes [aria-pressed="true"]:has(+ [aria-pressed="true"]) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 600; cursor: pointer; min-height: 2.5rem; }
 .switch input { appearance: none; width: 3.25rem; height: 1.95rem; margin: 0; border-radius: 2rem; background: var(--press); border: 2px solid var(--soft); cursor: pointer; flex: none; transition: background-color 0.25s, border-color 0.25s; }
 .switch input::before { content: ""; display: block; width: 1.25rem; height: 1.25rem; margin: 0.22rem; border-radius: 50%; background: var(--ink); transition: transform 0.3s var(--ease), background-color 0.25s; }
