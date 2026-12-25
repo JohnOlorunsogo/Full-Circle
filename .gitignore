@@ -8,3 +8,5 @@ vendor/
 test-results/
 playwright-report/
 .DS_Store
+# Drafts for the competition entry
+submission/

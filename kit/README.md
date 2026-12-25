@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="../docs/images/how-it-works-day.webp">
+  <img src="../docs/images/how-it-works-night.webp" alt="Full Circle runs in the visitor's browser and asks each landlord's own site. Each landlord keeps its own site, records and agent.">
+</picture>
+
 # Landlord kit
 
 This kit lets another landlord join Full Circle. You keep your own site, your own records and your own rules. Full Circle's page asks your site two things, in the visitor's browser, after the visitor agrees:

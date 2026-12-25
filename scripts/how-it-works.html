@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<!-- The diagram in the README. scripts/pictures.mjs fills in the fonts and landlords, and photographs it. -->
+<meta charset="utf-8">
+<style>
+  /* fonts */
+  :root { --ink: #f3f6ff; --soft: #bcc7f0; --back: #0c1436; --panel: #151e58; --line: rgb(150 172 255 / 0.26); --out: #ffffff; }
+  :root[data-look="day"] { --ink: #0a1430; --soft: #44527a; --back: #edf3fb; --panel: #ffffff; --line: #cfdcef; --out: #1b3bff; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; padding: 56px 60px 52px; border-radius: 28px; background: var(--back); color: var(--ink); font: 400 21px/1.4 "Sans"; }
+  html { background: transparent; }
+  h2, h3, .big { font-family: "Display"; letter-spacing: -0.02em; line-height: 1.15; }
+  .row { display: grid; grid-template-columns: 418px 1fr 372px; }
+  .you { background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 34px 34px 32px; display: grid; align-content: space-between; }
+  .you h2 { font-size: 38px; display: flex; align-items: center; gap: 14px; }
+  .you svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 5; }
+  .you div { border-top: 1px solid var(--line); padding-top: 18px; }
+  h3 { font-size: 25px; margin-bottom: 5px; }
+  p { color: var(--soft); }
+  .links { display: grid; grid-auto-rows: 1fr; gap: 18px; }
+  .links svg { width: 100%; height: 100%; overflow: visible; }
+  .links text { font: 500 19px "Sans"; text-anchor: middle; }
+  .lords { display: grid; grid-auto-rows: 1fr; gap: 18px; }
+  .lord { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; height: 112px; display: flex; align-items: center; gap: 22px; padding: 0 26px 0 22px; }
+  .block { flex: none; width: 58px; height: 76px; border-radius: 5px; background: var(--tone); padding: 7px 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .block i { background: rgb(4 10 40 / 0.62); border-radius: 1.5px; } .block i.lit { background: #ffc56b; box-shadow: 0 0 9px #ffb347; }
+  .lord h3 { font-size: 24px; margin: 0 0 3px; color: var(--hue); } .lord p { font-size: 18.5px; line-height: 1.3; }
+  .big { font-size: 30px; font-weight: 600; margin-top: 38px; }
+  .foot { font-size: 21px; margin-top: 8px; }
+</style>
+<body>
+  <div class="row">
+    <section class="you">
+      <h2><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" pathLength="3" stroke-dasharray="0.72 0.28" /></svg>Your browser</h2>
+      <div><h3>What you need, and why</h3><p>No landlord ever gets it.</p></div>
+      <div><h3>The ring finder</h3><p>Tested code, not an AI model.</p></div>
+      <div><h3>Three agents</h3><p>They prepare each step. You take it.</p></div>
+    </section>
+    <div class="links" id="links"></div>
+    <div class="lords" id="lords"></div>
+  </div>
+  <p class="big" style="color: var(--ink)">Nobody sits in the middle.</p>
+  <p class="foot">You allow each landlord before it's contacted, and each one confirms a proposal in its own window.</p>
+</body>
+</html>

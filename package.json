@@ -1,5 +1,18 @@
 {
   "name": "full-circle",
+  "description": "Finds rings of home swaps across social landlords that share no system, in the visitor's own browser.",
+  "homepage": "https://full-circle.olorunsogojohn6.workers.dev",
+  "keywords": [
+    "agentic-web",
+    "ai-agents",
+    "social-housing",
+    "home-swap",
+    "mutual-exchange",
+    "privacy",
+    "cloudflare-workers",
+    "threejs",
+    "preact"
+  ],
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
