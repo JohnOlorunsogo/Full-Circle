@@ -94,7 +94,7 @@ Your site needs an agent network and an action bridge. The organisers' [agentify
 | `propose_ring` | irreversible, confirmed in your window | `{ session, proposal, moves: [{ from, to: Home }] }`, 2 to 4 moves | `{ ok: true, reference }` or `{ ok: false, reason }` |
 
 - **Home** is exactly `{ id, area, bedrooms, floor, stepFree }`. An id is your three letters, a dash and three digits, such as `RIV-101`.
-- **`check_fits`** has one answer for each of *your* homes. `fits` lists which of the homes you were sent would suit the household living there. Leave out the reason.
+- **`check_fits`** has one answer for each of *your* open homes, with an empty `fits` if nothing suits. Full Circle takes a home you leave out as withdrawn. `fits` lists which of the homes you were sent would suit the household living there. Leave out the reason.
 - **`answer`** is `waiting`, `yes`, `no` or `expired`. For a proposal you don't know, return `{ known: false, households: [], expiresAt: null }`.
 - **`proposal`** is a UUID. Full Circle may send the same one twice, after a dropped connection for example. Keep the first and return the same reference.
 - **`reference`** looks like `RIV-SWAP-1A2B3C`: your prefix, then six characters from `0-9` and `A-F`.

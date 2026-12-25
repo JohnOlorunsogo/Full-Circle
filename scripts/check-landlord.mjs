@@ -109,6 +109,7 @@ try {
       const reply = z.strictObject({ answers: z.array(z.strictObject({ home: homeId, fits: z.array(homeId) })) })
         .parse(await execute(friend, "check_fits", { session, homes: probes }));
       must(reply.answers.every((a) => own.has(a.home)), "it answered for a home it doesn't list");
+      must(reply.answers.length === own.size, "it must answer once for each home it lists, even when nothing fits");
       must(reply.answers.every((a) => a.fits.every((id) => sent.has(id))), "it named a home that wasn't in the question");
     });
     await check("get_proposal_status says when it doesn't know a proposal", async () => {

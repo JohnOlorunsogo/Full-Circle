@@ -118,3 +118,24 @@ test("one visitor's changes never reach another", async ({ page, browser }) => {
   await expectRing(page, ["Your home", "EAS-212", "HAR-118"]);
   await other.close();
 });
+
+test("a home withdrawn between a landlord's two answers still shows the ring opening", async ({ page, context }) => {
+  const session = await start(page);
+  for (const id of ["eastfield", "harbour"] as const) await ask(page, id);
+  await expectRing(page, ["Your home", "EAS-212", "HAR-118"]);
+  const ben = await tenant(context, "eastfield", "EAS-212", session);
+  await expect(ben.getByRole("button", { name: "Withdraw my home" })).toBeVisible();
+  // Hold the second question until Ben has gone. The first answer still listed his home.
+  let withdrew = false;
+  await page.route(`${URLS.eastfield}/api/check_fits`, async (route) => {
+    if (!withdrew) {
+      withdrew = true;
+      await ben.getByRole("button", { name: "Withdraw my home" }).click();
+      await expect(ben.getByRole("heading", { name: "You're not open to swaps" })).toBeVisible();
+    }
+    await route.continue();
+  });
+  await page.bringToFront();
+  await expect(stage(page)).toHaveAttribute("data-state", "broken", { timeout: 15_000 });
+  await expect(stage(page)).toContainText("EAS-212 is no longer open to swaps");
+});

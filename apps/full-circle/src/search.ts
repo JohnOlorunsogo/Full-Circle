@@ -115,12 +115,15 @@ async function listHomes(l: Landlord): Promise<Home[]> {
   return reply.homes.filter((h) => h.id.startsWith(`${l.prefix}-`) && h.id !== visitorHome.id);
 }
 
+/** A landlord answers for every home still open. One it leaves out has withdrawn since it was listed, so it goes from the answers too. */
 async function checkFits(l: Landlord, own: Home[], candidates: Home[]) {
   const answers = new Map(own.map((h) => [h.id, new Set<string>()]));
   const asked = new Set(candidates.map((h) => h.id));
   for (let i = 0; i < candidates.length; i += MAX_HOMES_PER_CHECK) {
     const part = candidates.slice(i, i + MAX_HOMES_PER_CHECK);
     const reply = checkFitsReply.parse(await bridges.get(l.id)!.read("check_fits", { session, homes: part }));
+    const open = new Set(reply.answers.map((a) => a.home));
+    for (const id of answers.keys()) if (!open.has(id)) answers.delete(id);
     for (const a of reply.answers) for (const id of a.fits) if (asked.has(id)) answers.get(a.home)?.add(id);
   }
   return answers;
@@ -146,7 +149,8 @@ async function round() {
     const own = lists[i];
     if (!own) return empty("unavailable");
     try {
-      return { status: "answered", homes: own, fits: await checkFits(l, own, candidates) };
+      const fits = await checkFits(l, own, candidates);
+      return { status: "answered", homes: own.filter((h) => fits.has(h.id)), fits };
     } catch {
       return empty("unavailable");
     }
