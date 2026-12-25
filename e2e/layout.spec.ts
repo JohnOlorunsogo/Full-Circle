@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ask, expectRing, start, tenant } from "./helpers.ts";
+import { ask, expectRing, newSession, start, tenant, URLS, type Id } from "./helpers.ts";
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -38,3 +38,17 @@ for (const width of [360, 1440]) {
     expect(await overflow(page)).toBe(0);
   });
 }
+
+test("no home's label covers a landlord's introduction", async ({ context }) => {
+  await Promise.all((["northgate", "eastfield", "harbour", "millbrook"] as Id[]).flatMap((id) => [390, 1280, 1920].map(async (width) => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width, height: width === 1920 ? 1000 : 800 });
+    await page.goto(`${URLS[id]}/?demo=${newSession()}`);
+    await expect(page.locator(".place.placed").first()).toBeVisible({ timeout: 20_000 });
+    // The first label settles once the city has framed every home.
+    await expect.poll(() => page.evaluate(() => {
+      const words = document.querySelector(".intro")!.getBoundingClientRect().bottom;
+      return Math.min(...[...document.querySelectorAll(".place .tag")].map((e) => e.getBoundingClientRect().top - words));
+    }), { message: `${id} at ${width}px` }).toBeGreaterThanOrEqual(0);
+  })));
+});
