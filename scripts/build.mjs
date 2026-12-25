@@ -76,6 +76,10 @@ function headers(network, frames, preload = []) {
 /** Adds the parts every site shares, then runs the organisers' network build and checks. */
 function finish(out, network, site) {
   cpSync(path.join(SKILL, "runtime"), path.join(out, "runtime"), { recursive: true });
+  // Sets night or day before anything is drawn, so it can't wait for the bundle.
+  cpSync(at("packages/ui/look.js"), path.join(out, "look.js"));
+  const page = path.join(out, "index.html");
+  write(page, readFileSync(page, "utf8").replace("<title>", '<script src="./look.js"></script>\n    <title>'));
   write(path.join(out, "agent-manifest.json"), site.manifest);
   write(path.join(out, "links.json"), { version: 1, networks: { [network]: {} } });
   write(path.join(out, "_headers"), headers(network, site.frames, site.preload));
@@ -92,7 +96,7 @@ function finish(out, network, site) {
 
 const bundle = (app) => build({
   root: at("apps", app), base: "./", logLevel: "warn", configFile: false,
-  build: { outDir: at(DIST, ".base", app), emptyOutDir: true, target: "es2022", modulePreload: { polyfill: false } },
+  build: { outDir: at(DIST, ".base", app), emptyOutDir: true, target: "es2022", modulePreload: { polyfill: false }, chunkSizeWarningLimit: 700 },
 });
 
 // Only the public files: a running "wrangler dev" keeps its own files next to them.
@@ -100,8 +104,8 @@ for (const id of Object.keys(sites)) rmSync(at(DIST, id, "public"), { recursive:
 await Promise.all([bundle("full-circle"), bundle("landlord")]);
 
 const FONTS = {
-  text: "atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2",
-  display: "anybody/files/anybody-latin-wdth-normal.woff2",
+  text: "funnel-sans/files/funnel-sans-latin-wght-normal.woff2",
+  display: "funnel-display/files/funnel-display-latin-wght-normal.woff2",
 };
 /** A small building in the landlord's color, with its lights on. */
 const icon = (tone, lit) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${lit}" d="M32 4l22 11-22 11L10 15z"/><path fill="${tone}" d="M10 15l22 11v35L10 50z"/><path fill="${tone}" d="M54 15L32 26v35l22-11z"/><path fill="#04202b" opacity=".4" d="M54 15L32 26v35l22-11z"/><path fill="#ffc95c" d="M14 28l6 3v9l-6-3zM23 32.500l6 3v9l-6-3zM35 35.500l6-3v9l-6 3z"/></svg>\n`;
@@ -113,7 +117,7 @@ for (const l of built) {
   const values = { NAME: l.name, BLURB: l.blurb, NETWORK: network };
   write(path.join(out, "index.html"), fill(readFileSync(path.join(out, "index.html"), "utf8"), values));
   // Public facts only. Households and their needs go in the Worker, never in these files.
-  write(path.join(out, "site.json"), { id: l.id, name: l.name, blurb: l.blurb, building: l.building, fullCircle: sites["full-circle"], areas });
+  write(path.join(out, "site.json"), { id: l.id, name: l.name, blurb: l.blurb, color: l.color, building: l.building, fullCircle: sites["full-circle"], areas });
   write(path.join(out, "config.js"), `export const NAME = ${JSON.stringify(l.name)};\nexport const CALLERS = ${JSON.stringify([sites["full-circle"]])};\n`);
   write(path.join(out, "theme.css"), `html:root { --brand: ${l.color}; --brand-lit: ${litColor(l.color)}; }\n[data-tone="${l.id}"] { --tone: ${l.color}; --lit: ${litColor(l.color)}; }\n`);
   write(path.join(out, "icon.svg"), icon(l.color, litColor(l.color)));
@@ -164,7 +168,7 @@ finish(out, "full_circle", {
   }),
   frames: landlords.map((l) => l.url),
   manifest: manifest({
-    brand: "Full Circle guide", network: "full_circle", front: "guide", color: "#0b4f63", peers: landlords.map((l) => l.url),
+    brand: "Full Circle guide", network: "full_circle", front: "guide", color: "#1b3bff", peers: landlords.map((l) => l.url),
     description: "Tell me what you need from your next home, and I'll help you find a ring of swaps across landlords.",
     queries: [
       "I can't manage stairs any more. I need a two-bed on the ground floor in Eastfield, near my daughter.",

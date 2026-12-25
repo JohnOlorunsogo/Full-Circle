@@ -1,5 +1,5 @@
 {
-  "id": "harbour", "name": "Harbour Housing", "prefix": "HAR", "color": "#8a3b12", "building": "wharf",
+  "id": "harbour", "name": "Harbour Housing", "prefix": "HAR", "color": "#c43c0a", "building": "wharf",
   "blurb": "A housing association on the Harbourside waterfront.",
   "households": [
     { "name": "The Chens", "home": { "id": "HAR-118", "area": "Harbourside", "bedrooms": 1, "floor": 1, "stepFree": false }, "needs": { "areas": ["Northgate"], "minBedrooms": 3, "maxBedrooms": 3, "maxFloor": null, "stepFree": false } },

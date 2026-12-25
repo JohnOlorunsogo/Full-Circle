@@ -1,19 +1,19 @@
 /* Layout and colors for the organisers' runtime UI. Adapted from its assistant.css template.
-   The runtime has fixed colors made for a light page, so the chat sits on paper. */
+   The runtime has fixed colors made for a light page, so the chat stays light, night and day. */
 #agent-app {
   --ns-font: inherit;
   --ns-bg: #ffffff;
-  --ns-fg: var(--ink);
-  --ns-primary: var(--brand);
-  --ns-accent: var(--brand);
-  --ns-border: #b3c8cc;
+  --ns-fg: #0a1430;
+  --ns-primary: #1b3bff;
+  --ns-accent: #1b3bff;
+  --ns-border: #c3cfe6;
   --ns-panelbg: #ffffff;
-  --ns-msgbg: #e2edec;
-  --ns-muted: #46606a;
-  color-scheme: light; color: var(--ink); background: var(--paper);
-  display: grid; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.75rem); border-radius: 1rem;
+  --ns-msgbg: #e8effa;
+  --ns-muted: #44527a;
+  color-scheme: light; color: #0a1430; background: #f3f6ff;
+  display: grid; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.75rem); border-radius: 1.5rem;
 }
-#agent-app :focus-visible { outline-color: var(--brand); }
+#agent-app :focus-visible { outline-color: #1b3bff; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 30rem; }
 #agent-app .ns-chat { background: var(--ns-bg); }
 #agent-app .ns-header { flex-wrap: wrap; }

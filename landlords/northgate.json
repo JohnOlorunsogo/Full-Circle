@@ -1,5 +1,5 @@
 {
-  "id": "northgate", "name": "Northgate Homes", "prefix": "NOR", "color": "#1f4e79", "building": "tower",
+  "id": "northgate", "name": "Northgate Homes", "prefix": "NOR", "color": "#2456e6", "building": "tower",
   "blurb": "Homes and neighbourhood services across Northgate.",
   "households": [
     { "name": "Amara", "visitor": true, "home": { "id": "NOR-104", "area": "Northgate", "bedrooms": 3, "floor": 2, "stepFree": false }, "needs": null },

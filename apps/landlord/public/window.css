@@ -1,21 +1,24 @@
-@font-face { font-family: "Atkinson Hyperlegible Next Variable"; src: url(./fonts/text.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: "Anybody Variable"; src: url(./fonts/display.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: "Funnel Sans Variable"; src: url(./fonts/text.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Funnel Display Variable"; src: url(./fonts/display.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
 * { box-sizing: border-box; }
-:root { color-scheme: dark; --ground: #082d3b; }
-body { margin: 0; min-height: 100vh; font: 400 17px/1.5 "Atkinson Hyperlegible Next Variable", system-ui, sans-serif; color: #eaf6f4; background: var(--ground); }
-header { background: var(--brand); font: 640 1.15rem/1.2 "Anybody Variable", system-ui, sans-serif; font-stretch: 118%; padding: 18px 24px; }
-main { padding: 28px 24px; display: grid; gap: 18px; max-width: 640px; }
-h1 { font: 640 1.45rem/1.2 "Anybody Variable", system-ui, sans-serif; font-stretch: 112%; margin: 0; text-wrap: balance; }
+:root { color-scheme: dark; --ink: #f3f6ff; --soft: #bcc7f0; --ground: #0c1440; --card: #151e58; --fill: rgb(134 156 255 / 0.18); --main: #fff; --on-main: #0a1238; --hue: var(--brand-lit); --alert: #ffb0a6; --focus: #9db8ff; }
+:root[data-look="day"] { color-scheme: light; --ink: #0a1430; --soft: #44527a; --ground: #edf3fb; --card: #fff; --fill: #e8effa; --main: #1b3bff; --on-main: #fff; --hue: var(--brand); --alert: #b3261e; --focus: #1b3bff; }
+body { margin: 0; min-height: 100vh; font: 400 17px/1.5 "Funnel Sans Variable", system-ui, sans-serif; color: var(--ink); background: var(--ground); }
+header { font: 640 1.25rem/1.2 "Funnel Display Variable", system-ui, sans-serif; letter-spacing: -0.02em; padding: 20px 24px 4px; }
+header::before { content: ""; display: inline-block; width: 11px; height: 20px; margin-right: 10px; vertical-align: -3px; border-radius: 4px; background: var(--hue); }
+main { padding: 18px 24px 28px; display: grid; gap: 16px; max-width: 640px; }
+h1 { font: 620 1.75rem/1.1 "Funnel Display Variable", system-ui, sans-serif; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
 h1:focus { outline: none; }
 p { margin: 0; }
-ul { margin: 0; padding: 0; list-style: none; display: grid; }
-li { border-top: 2px solid color-mix(in oklab, var(--brand-lit) 48%, var(--ground)); padding: 12px 0; }
-li:first-child { border-color: var(--brand-lit); }
-.error { color: #ffab9b; font-weight: 700; }
+main > p { color: var(--soft); }
+ul { margin: 0; padding: 4px 18px; list-style: none; background: var(--card); border-radius: 16px; }
+li { padding: 12px 0; }
+li + li { border-top: 1px solid var(--fill); }
+main > .error { color: var(--alert); font-weight: 600; }
 .error:empty { display: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-button { font: inherit; font-weight: 700; min-height: 44px; padding: 10px 18px; border: 2px solid var(--brand-lit); border-radius: 10px; background: var(--brand-lit); color: #0b2730; cursor: pointer; }
-button:hover:not(:disabled) { filter: brightness(1.08); }
-button.quiet { background: transparent; color: #eaf6f4; }
+button { font: inherit; font-weight: 600; min-height: 46px; padding: 10px 20px; border: 0; border-radius: 13px; background: var(--main); color: var(--on-main); cursor: pointer; }
+button:hover:not(:disabled) { filter: brightness(0.92); }
+button.quiet { background: var(--fill); color: var(--ink); }
 button:disabled { opacity: 0.5; }
-button:focus-visible { outline: 3px solid #7ff0dc; outline-offset: 3px; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

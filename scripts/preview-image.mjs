@@ -18,14 +18,17 @@ try {
   }
   await page.locator('.stage[data-state="closed"]').waitFor();
   await page.addStyleTag({ content: `
-    .top nav, .you, .landlords, .result, .band, .assistant, figcaption, .notice, .intro p { display: none !important; }
+    .top nav, .top button, .steps > :not(.intro), .result, .notice, .demo-guide, .band, .assistant { display: none !important; }
     body { height: 630px; overflow: hidden; }
-    .top { padding: 2.5rem 3.5rem 0; } .wordmark { font-size: 1.6rem; }
-    main { grid-template-columns: 27rem 1fr; padding: 0 1rem 0 3.5rem; gap: 0; }
-    .intro { padding-top: 7.5rem; } h1 { font-size: 2.6rem; } .stage { width: 44rem; margin-top: -1rem; }` });
-  // Start everyone off again, and catch them part of the way round.
-  await page.evaluate(() => { for (const a of document.getAnimations()) { a.finish(); if (a.animationName === "travel") { a.currentTime = 1900 + 1250; a.pause(); } } });
-  await page.waitForTimeout(300);
+    .top { padding: 2.4rem 3rem 0; } .wordmark { font-size: 1.7rem; }
+    main { grid-template-columns: 25rem 1fr; padding: 0 1.5rem 0 3rem; gap: 0; }
+    .steps { padding-top: 10rem; } .intro h1 { font-size: 2.9rem !important; }
+    .stage { height: 630px; min-height: 0; padding: 1.25rem 0; }` });
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(3500);
+  // Send everyone round again, and catch them part of the way.
+  await page.evaluate(() => document.querySelector(".watch").click());
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: out });
 } finally {
   await browser.close();

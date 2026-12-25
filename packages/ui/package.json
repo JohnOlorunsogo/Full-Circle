@@ -8,7 +8,9 @@
     "./base.css": "./src/base.css"
   },
   "dependencies": {
-    "@fontsource-variable/anybody": "^6.0.0",
-    "@full-circle/core": "*"
+    "@fontsource-variable/funnel-display": "^6.0.0",
+    "@fontsource-variable/funnel-sans": "^6.0.0",
+    "@full-circle/core": "*",
+    "three": "^0.188.0"
   }
 }

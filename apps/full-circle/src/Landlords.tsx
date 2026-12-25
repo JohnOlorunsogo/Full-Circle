@@ -1,15 +1,11 @@
-import { Street } from "@full-circle/ui";
-import { approve, asking, decline, landlordOf, needs, replies, site, stopAsking, visitorHome, type Landlord } from "./search.ts";
+import { approve, asking, decline, landlordOf, replies, site, stopAsking, visitorHome, type Landlord } from "./search.ts";
 
-export function Landlords() {
-  return (
-    <section class="landlords" aria-labelledby="landlords-heading">
-      <h2 id="landlords-heading" tabIndex={-1}>Ask landlords</h2>
-      {!needs.value && <p>Save what you need first.</p>}
-      <ul>{site.landlords.map((l) => <Row key={l.id} landlord={l} />)}</ul>
-    </section>
-  );
-}
+export const Landlords = () => (
+  <section class="landlords card" aria-labelledby="landlords-heading">
+    <div class="panel-head"><h2 id="landlords-heading" tabIndex={-1}>Ask landlords</h2><span class="soft">Step 2 of 3</span></div>
+    <ul>{site.landlords.map((l) => <Row key={l.id} landlord={l} />)}</ul>
+  </section>
+);
 
 function Row({ landlord: l }: { landlord: Landlord }) {
   const reply = replies.value[l.id]!;
@@ -25,10 +21,9 @@ function Row({ landlord: l }: { landlord: Landlord }) {
   return (
     <li data-tone={l.id} data-status={reply.status}>
       <div class="landlord">
-        <Street homes={reply.homes} kind={l.building} tone={l.id} />
         <div class="landlord-words"><h3>{l.name}</h3><p role="status">{words}</p></div>
         {(reply.status === "idle" || reply.status === "declined") && !card && (
-          <button class="quiet" disabled={!needs.value} aria-label={`Ask ${l.name}`} onClick={() => (asking.value = l.id)}>Ask</button>
+          <button class="quiet" aria-label={`Ask ${l.name}`} onClick={() => (asking.value = l.id)}>Ask</button>
         )}
         {(reply.status === "answered" || reply.status === "unavailable") && (
           <button class="link" aria-label={`Stop asking ${l.name}`} onClick={() => stopAsking(l.id)}>Stop asking</button>

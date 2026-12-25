@@ -1,12 +1,12 @@
 import { render } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { sessionCode, newSessionCode, type Home, type Needs } from "@full-circle/core";
-import { NeedsForm, Street, Tag, type BuildingKind, bootAssistant, homeWords, needsWords } from "@full-circle/ui";
+import { CityView, LookSwitch, NeedsForm, Tag, type BuildingKind, type Place, bootAssistant, homeWords, look, needsWords, setPlace } from "@full-circle/ui";
 import type { Household, HouseholdProposal } from "../worker/types.ts";
 import "@full-circle/ui/base.css";
 import "./landlord.css";
 
-type Site = { id: string; name: string; blurb: string; building: BuildingKind; fullCircle: string; areas: string[] };
+type Site = { id: string; name: string; blurb: string; color: string; building: BuildingKind; fullCircle: string; areas: string[] };
 type Person = Household & { proposals: HouseholdProposal[] };
 type Rule = { title: string; text: string };
 declare global { var landlordSession: string | undefined; }
@@ -49,33 +49,36 @@ function Page({ site, rules }: { site: Site; rules: Rule[] }) {
   const person = people?.find((p) => p.home.id === as);
   const open: Home[] = (people ?? []).filter((p) => !p.withdrawn && p.needs).map((p) => p.home);
 
+  const shown = person ? [person.home] : open;
+  const intro = person
+    ? { title: `${person.name}'s swap page`, text: `Your home is ${person.home.id}: ${homeWords(person.home)}.` }
+    : { title: "Homes open to swaps", text: site.blurb };
+
   return (
     <>
       <aside class="demo" aria-label="Demo controls">
         <p><strong>Demo.</strong> This landlord and its tenants are made up. View the site as:</p>
         <div class="people">
-          <button class={as === "" ? "" : "quiet"} aria-pressed={as === ""} onClick={() => setAs("")}>Anyone</button>
-          {people?.map((p) => (
-            <button class={as === p.home.id ? "" : "quiet"} aria-pressed={as === p.home.id} onClick={() => setAs(p.home.id)}>{p.name}</button>
-          ))}
+          <button aria-pressed={as === ""} onClick={() => setAs("")}>Anyone</button>
+          {people?.map((p) => <button aria-pressed={as === p.home.id} onClick={() => setAs(p.home.id)}>{p.name}</button>)}
         </div>
       </aside>
-      <header class="top">
-        <strong>{site.name}</strong>
-        <a href={`${site.fullCircle}/?demo=${session}`}>Find a swap across landlords</a>
-      </header>
       <main>
-        {error && <p class="error" role="alert">{error}</p>}
-        {person ? <Tenant person={person} act={act} site={site} /> : (
-          <>
-            <section class="sky">
-              <h1>Homes open to swaps</h1>
-              <p>{site.blurb}</p>
-              {people && open.length === 0 && <p>No homes are open to swaps at the moment.</p>}
-              <ul class="homes">{open.map((h) => <li key={h.id}><Street homes={[h]} kind={site.building} tone={site.id} /><Tag home={h} tone={site.id} /></li>)}</ul>
-            </section>
-          </>
-        )}
+        <section class="hero">
+          <header class="top">
+            <strong>{site.name}</strong>
+            <a href={`${site.fullCircle}/?demo=${session}&look=${look.value}`}>Find a swap across landlords</a>
+            <LookSwitch />
+          </header>
+          <div class="intro">
+            <h1>{intro.title}</h1>
+            <p>{intro.text}</p>
+            {people && !person && open.length === 0 && <p>No homes are open to swaps at the moment.</p>}
+            {error && <p class="error card" role="alert">{error}</p>}
+          </div>
+          <Homes site={site} homes={shown} dark={!!person?.withdrawn} />
+        </section>
+        {person && <Tenant person={person} act={act} site={site} />}
         <section class="rules">
           <h2>How a swap works</h2>
           <dl>{rules.map((r) => <div><dt>{r.title}</dt><dd>{r.text}</dd></div>)}</dl>
@@ -89,6 +92,32 @@ function Page({ site, rules }: { site: Site; rules: Rule[] }) {
   );
 }
 
+/** As many as fit side by side. The rest are listed under them. */
+const ON_STREET = innerWidth < 370 ? 2 : 3;
+
+/** The landlord's homes, standing on their own street. */
+function Homes({ site, homes, dark }: { site: Site; homes: Home[]; dark: boolean }) {
+  const view = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const [flat, setFlat] = useState(false);
+  const street = homes.slice(0, ON_STREET);
+  const rest = homes.slice(ON_STREET);
+  const put = (places: Map<string, Place>) => {
+    for (const li of list.current!.children as Iterable<HTMLElement>) setPlace(li, places.get(li.dataset.home!), view.current!.clientWidth);
+  };
+  const label = (h: Home) => <Tag home={h} tone={site.id}>{h.stepFree && <span>step-free</span>}</Tag>;
+  return (
+    <>
+      {!flat && <CityView view={view} onPlaces={put} onFlat={() => setFlat(true)}
+        state={{ homes: street.map((h, i) => ({ home: h, kind: site.building, color: site.color, spot: { on: "row", i, n: street.length }, dark })) }} />}
+      <div class={flat ? "view plain" : "view"} ref={view}>
+        <ul class="places" ref={list}>{street.map((h) => <li key={h.id} data-home={h.id} class="place">{label(h)}</li>)}</ul>
+      </div>
+      {rest.length > 0 && <ul class="rest">{rest.map((h) => <li key={h.id}>{label(h)}</li>)}</ul>}
+    </>
+  );
+}
+
 const ANSWERS = { waiting: "Waiting for your answer", yes: "You said yes", no: "You said no", expired: "Expired with no agreement" };
 
 function Tenant({ person, act, site }: { person: Person; act: (name: string, body: object) => void; site: Site }) {
@@ -97,16 +126,11 @@ function Tenant({ person, act, site }: { person: Person; act: (name: string, bod
   const home = person.home.id;
   return (
     <>
-      <section class="sky home-now">
-        <Street homes={person.withdrawn ? [] : [person.home]} kind={site.building} tone={site.id} />
-        <div><h1>{person.name}'s swap page</h1><p>Your home is {home}: {homeWords(person.home)}.</p></div>
-      </section>
-      <section class="tenant">
-
+      <section class="proposals">
       <h2>Swap proposals</h2>
       {person.proposals.length === 0 && <p>No one has proposed a swap yet. New proposals show up here.</p>}
       {person.proposals.map((p) => (
-        <article class="proposal" key={p.proposal}>
+        <article class="proposal card" key={p.proposal}>
           <h3>Move to {p.to.id}</h3>
           <p>{homeWords(p.to)}. This is a ring of {p.ringSize} homes, so everyone has to agree.</p>
           <p><strong>{ANSWERS[p.answer]}</strong>{p.answer === "waiting" && `, by ${new Date(p.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`}</p>
@@ -119,17 +143,17 @@ function Tenant({ person, act, site }: { person: Person; act: (name: string, bod
           )}
         </article>
       ))}
-
+      </section>
       {person.needs ? (
         <div class="columns">
-          <section>
+          <section class="card">
           <h2>What you need</h2>
           <p>{needsWords(person.needs)}. Only {landlord} can see this.</p>
           <NeedsForm needs={person.needs} areas={areas} idPrefix="tenant" submitLabel="Save what I need" onChange={() => setSaved(false)}
             onSubmit={(needs: Needs) => { act("demo/needs", { home, needs }); setSaved(true); }} />
           <p role="status">{saved ? "Saved." : ""}</p>
           </section>
-          <section>
+          <section class="card">
           <h2>{person.withdrawn ? "You're not open to swaps" : "Leave swaps"}</h2>
           <p>{person.withdrawn ? "Other sites can't see your home." : "Your home stops showing on other sites, and open proposals are turned down."}</p>
           <button class={person.withdrawn ? "" : "quiet"} onClick={() => act("demo/withdraw", { home, withdrawn: !person.withdrawn })}>
@@ -137,8 +161,7 @@ function Tenant({ person, act, site }: { person: Person; act: (name: string, bod
           </button>
           </section>
         </div>
-      ) : <p>{person.name} is searching on Full Circle. What they need stays in their browser, so {landlord} doesn't have it.</p>}
-      </section>
+      ) : <p class="searching">{person.name} is searching on Full Circle. What they need stays in their browser, so {landlord} doesn't have it.</p>}
     </>
   );
 }

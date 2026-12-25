@@ -19,7 +19,7 @@ function contrastWithWhite(hex) {
 /** The landlord's color, lightened until it reads clearly on the dark pages. */
 export function litColor(hex) {
   let mix = hex;
-  for (let share = 0; share <= 1 && contrastWithWhite(mix) > 1.95; share += 0.02) {
+  for (let share = 0; share <= 1 && contrastWithWhite(mix) > 2.3; share += 0.02) {
     mix = `#${[1, 3, 5].map((i) => {
       const c = parseInt(hex.slice(i, i + 2), 16);
       // Brighten first, which keeps the hue, then add white.

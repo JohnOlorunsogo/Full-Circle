@@ -1,62 +1,16 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { NeedsForm, bootAssistant, homeWords, needsWords } from "@full-circle/ui";
-import { BrowserArt, GuideArt, LandlordArt } from "./art.tsx";
+import { LookSwitch, NeedsForm, bootAssistant, look, needsWords } from "@full-circle/ui";
 import { Landlords } from "./Landlords.tsx";
 import { ProposalPanel } from "./Proposal.tsx";
 import { RingStage } from "./Ring.tsx";
 import {
-  broken, chooseRing, confirmNeeds, draft, draftCount, draftedByGuide, editing, landlordById, landlordOf, needs, proposal, prepareProposal, proposalOpen, replies,
-  ring, rings, asking, session, site, suggestions, suitable, visitorHome,
+  asking, broken, confirmNeeds, draft, draftCount, draftedByGuide, editing, landlordById, landlordOf, needs, prepareProposal, proposal, proposalOpen, replies,
+  ring, rings, session, site, suitable, visitorHome,
 } from "./search.ts";
-import type { Home, NeedName, Needs } from "@full-circle/core";
+import type { Needs } from "@full-circle/core";
 import "@full-circle/ui/base.css";
 import "./full-circle.css";
-
-const RELAXED: Record<NeedName, string> = {
-  area: "If you could live in other areas",
-  bedrooms: "If a different number of bedrooms worked",
-  floor: "If a higher floor worked",
-  stepFree: "If it didn't have to be step-free",
-};
-
-function Steps({ homes }: { homes: Home[] }) {
-  return (
-    <ol class="steps">
-      {homes.map((h, i) => {
-        const to = homes[(i + 1) % homes.length]!;
-        return h.id === visitorHome.id
-          ? <li><strong>You move to {to.id}.</strong> It has {homeWords(to)}, which matches everything you asked for.</li>
-          : <li><strong>{h.id} moves to {to.id === visitorHome.id ? "your home" : to.id}.</strong> {landlordOf(h.id).name} says it fits.</li>;
-      })}
-    </ol>
-  );
-}
-
-function Result() {
-  const current = ring.value;
-  const unchecked = site.landlords.filter((l) => replies.value[l.id]!.status === "unavailable");
-  const others = rings.value.filter((r) => r !== current);
-  return (
-    <section class="result" aria-label="What this means">
-      {current && <Steps homes={current} />}
-      {current && !proposal.value && <button onClick={prepareProposal}>Propose this swap</button>}
-      <ProposalPanel />
-      {current && others.length > 0 && !proposal.value && (
-        <details>
-          <summary>{others.length === 1 ? "See another ring" : `See ${others.length} other rings`}</summary>
-          {others.slice(0, 3).map((r) => (
-            <p class="other">{r.length} homes: {r.map((h) => (h.id === visitorHome.id ? "you" : h.id)).join(", then ")}. <button class="link" onClick={() => chooseRing(r)}>Show this ring</button></p>
-          ))}
-        </details>
-      )}
-      {!current && needs.value && suitable.value.length === 0 && suggestions.value[0] && (
-        <p>{RELAXED[suggestions.value[0].need]}, {suggestions.value[0].adds} more home{suggestions.value[0].adds === 1 ? "" : "s"} would suit you. You can change this in the form.</p>
-      )}
-      {unchecked.length > 0 && <p class="error">Not checked: {unchecked.map((l) => l.name).join(", ")}. The site didn't answer, so there may be homes we can't see. We'll keep trying.</p>}
-    </section>
-  );
-}
 
 /** On a phone the ring is above the list of landlords, so say when it closes and neither it nor its steps are in view. */
 function RingNotice() {
@@ -67,7 +21,7 @@ function RingNotice() {
       for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
       setAway(seen.size === 0);
     }, { rootMargin: "0px 0px -72px" });
-    for (const part of ["#ring", ".result"]) watch.observe(document.querySelector(part)!);
+    for (const part of [".stage .view", ".result"]) watch.observe(document.querySelector(part)!);
     return () => watch.disconnect();
   }, []);
   if (!away || proposalOpen.value || (!ring.value && !broken.value)) return null;
@@ -78,45 +32,55 @@ function NeedsPanel() {
   const save = (next: Needs) => {
     confirmNeeds(next);
     // The form is about to fold away, so move on to the next step.
-    requestAnimationFrame(() => document.querySelector<HTMLElement>("#landlords-heading")!.focus());
+    requestAnimationFrame(() => document.querySelector<HTMLElement>("#landlords-heading")!.focus({ preventScroll: true }));
   };
+  if (!editing.value && needs.value) return (
+    <section class="you saved card" id="needs" aria-label="What you need">
+      <p role="status">Searching for {needsWords(needs.value)}.</p>
+      <button class="link" aria-label="Change what I need" onClick={() => (editing.value = true)}>Change</button>
+    </section>
+  );
   return (
-    <section class="you" id="needs" aria-labelledby="needs-heading">
-      <h2 id="needs-heading">What you need</h2>
-      {editing.value ? (
-        <>
-          <p>You live in {visitorHome.id}: {homeWords(visitorHome)}. Your landlord is {landlordById(site.visitor.landlord).name}.</p>
-          {draftedByGuide.value && <p class="drafted" role="status">The guide filled this in from what you wrote. Check it, then save.</p>}
-          <NeedsForm key={draftCount.value} needs={draft.value} areas={site.areas} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={save} />
-        </>
-      ) : needs.value && (
-        <div class="saved">
-          <p role="status">Searching for {needsWords(needs.value)}.</p>
-          <button class="link" onClick={() => (editing.value = true)}>Change what I need</button>
-        </div>
-      )}
+    <section class="you card" id="needs" aria-labelledby="needs-heading">
+      <div class="panel-head"><h2 id="needs-heading">What you need</h2><span class="soft">Step 1 of 3</span></div>
+      {draftedByGuide.value && <p class="drafted" role="status">The guide filled this in from what you wrote. Check it, then save.</p>}
+      <NeedsForm key={draftCount.value} needs={draft.value} areas={site.areas} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={save} />
     </section>
   );
 }
+
+/** Who sees what. Each row is one kind of information. */
+const SHARED: [what: string, browser: string, landlords: string, provider: string][] = [
+  ["What you need", "Yes", "Never", "If you use the guide"],
+  ["Why you need it", "Only what you type to the guide", "Never", "Only what you type to the guide"],
+  ["Your home's bedrooms, floor, area and step-free access", "Yes", "Yes, once you allow it", "If you use the guide"],
+  ["Which homes suit which household", "Yes", "Only for its own tenants", "If you use the guide"],
+];
 
 function App() {
   return (
     <>
       <header class="top">
-        <a class="wordmark" href="./"><img src="./icon.svg" alt="" width="36" height="36" />Full Circle</a>
+        <a class="wordmark" href="./">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle cx="16" cy="16" r="11" pathLength="3" /></svg>Full Circle
+        </a>
         <nav aria-label="On this page"><a href="#demo">Demo guide</a><a href="#privacy">What's shared</a><a href="#assistant">Ask the guide</a></nav>
+        <LookSwitch />
       </header>
-      <main>
-        <div class="intro">
-          <h1>Home swaps no two families could make alone</h1>
-          <p>You need someone's home, but they don't need yours. Full Circle asks different landlords and finds a ring where everyone moves.</p>
+      <main class={needs.value ? "started" : ""}>
+        <div class="steps">
+          <div class="intro">
+            <h1>Home swaps no two families could make alone</h1>
+            <p>You need someone's home, but they don't need yours. We ask different landlords and find a ring where everyone moves.</p>
+          </div>
+          <ProposalPanel />
+          <NeedsPanel />
+          {needs.value && <Landlords />}
         </div>
-        <NeedsPanel />
-        <Landlords />
-        <div class="ring-side"><RingStage /><Result /></div>
+        <RingStage />
       </main>
       <RingNotice />
-      <section class="band demo-guide" id="demo" aria-labelledby="demo-heading">
+      <section class="demo-guide" id="demo" aria-labelledby="demo-heading">
         <div>
           <h2 id="demo-heading">Demo guide</h2>
           <p>Every person, home and landlord here is made up. You are Amara. Your demo code is {session}, and nobody else's changes reach you.</p>
@@ -132,30 +96,22 @@ function App() {
           <p>Each page opens on that landlord's own site. You can change what a household needs there and watch the ring change.</p>
           <ul class="people">
             {site.demoPeople.map((p) => (
-              <li><a data-tone={p.landlord} href={`${landlordById(p.landlord).url}/?demo=${session}&as=${p.home}`} target="_blank">{p.name}, {p.home}</a></li>
+              <li><a data-tone={p.landlord} href={`${landlordById(p.landlord).url}/?demo=${session}&as=${p.home}&look=${look.value}`} target="_blank">{p.name}, {p.home}</a></li>
             ))}
           </ul>
         </div>
       </section>
       <section class="band" id="privacy" aria-labelledby="privacy-heading">
-        <h2 id="privacy-heading">What's shared, and with whom</h2>
-        <div class="shared">
-          <article>
-            <BrowserArt />
-            <h3>This browser</h3>
-            <p>Keeps what you need, and why. It works out the rings here, from facts about homes and answers of "fits" or "doesn't fit".</p>
-          </article>
-          <article>
-            <LandlordArt />
-            <h3>Landlords you allow</h3>
-            <p>Get the bedrooms, floor, area and step-free access of your home, and of homes other allowed landlords have listed. They never get what you need. Each keeps its own site and records.</p>
-          </article>
-          <article>
-            <GuideArt />
-            <h3>Your AI provider</h3>
-            <p>Sees what you type to the guide, and what the guide reads from this page. If you don't use the guide, it sees nothing.</p>
-          </article>
-        </div>
+        <h2 id="privacy-heading">Who sees what</h2>
+        <table class="shared">
+          <thead><tr><td /><th scope="col">This browser</th><th scope="col">Landlords you allow</th><th scope="col">Your AI provider</th></tr></thead>
+          <tbody>
+            {SHARED.map(([what, ...who]) => (
+              <tr><th scope="row">{what}</th>{who.map((answer, i) => <td data-who={["This browser", "Landlords you allow", "Your AI provider"][i]} data-answer={answer === "Never" ? "never" : answer.startsWith("Yes") ? "yes" : "some"}><span>{answer}</span></td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+        <p>Allowed landlords also see the same four facts about homes that other allowed landlords have listed. Each landlord keeps its own site and records.</p>
         <p>Full Circle never approves a swap. Each household must agree, then get written permission from its own landlord.</p>
       </section>
     </>

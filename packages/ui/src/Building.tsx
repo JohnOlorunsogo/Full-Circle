@@ -1,10 +1,7 @@
 import type { Home } from "@full-circle/core";
 import type { JSX } from "preact";
 import { box, iso, points, type Point } from "./iso.ts";
-
-export const BUILDINGS = ["tower", "terrace", "wharf", "court"] as const;
-/** Each landlord has its own kind of building. */
-export type BuildingKind = (typeof BUILDINGS)[number];
+import type { BuildingKind } from "./kinds.ts";
 
 const HALF = 42;
 const FLOOR = 32;
@@ -15,7 +12,7 @@ const ORDER = ["left-2", "right-0", "left-1", "right-1", "left-0", "right-2"];
 type Props = { kind: BuildingKind; tone: string; home?: Pick<Home, "bedrooms" | "floor" | "stepFree">; dark?: boolean };
 
 /**
- * A home's building, for use inside an <svg>. It is drawn from the facts the landlord shares:
+ * A home's building, drawn flat inside an <svg> for computers that can't draw the city. It is drawn from the facts the landlord shares:
  * the lit windows are on the home's own floor, one for each bedroom, and a step-free home has a ramp.
  */
 export function Building({ kind, tone, home, dark = false }: Props) {
@@ -103,19 +100,5 @@ function Roof({ kind, z, inset }: { kind: BuildingKind; z: number; inset: number
       <polygon class="wall-left" points={plant.left} /><polygon class="wall-right" points={plant.right} /><polygon class="roof" points={plant.top} />
       <line class="mast" x1={x} y1={y} x2={x} y2={y - 26} /><circle class="beacon" cx={x} cy={y - 28} r="3.5" />
     </>
-  );
-}
-
-type StreetProps = { homes: Home[]; kind: BuildingKind; tone: string; most?: number };
-/** A few of a landlord's buildings in a row. With no homes, one dark building. */
-export function Street({ homes, kind, tone, most = 3 }: StreetProps) {
-  const shown = homes.slice(0, most);
-  const count = Math.max(1, shown.length);
-  return (
-    <svg class="street" viewBox={`-112 -212 ${224 + (count - 1) * 116} 276`} aria-hidden="true">
-      {shown.length === 0
-        ? <Building kind={kind} tone={tone} dark />
-        : shown.map((h, i) => <g key={h.id} transform={`translate(${i * 116} 0)`} style={{ "--d": `${i * 120}ms` }}><Building kind={kind} tone={tone} home={h} /></g>)}
-    </svg>
   );
 }

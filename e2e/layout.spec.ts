@@ -26,10 +26,11 @@ for (const width of [360, 1440]) {
     await page.getByText("See another ring").click();
     await page.getByRole("button", { name: "Show this ring" }).click();
     await expectRing(page, ["Your home", "EAS-212", "HAR-205", "EAS-307"]);
-    await page.waitForTimeout(1500);
+    await page.locator(".stage").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(3000);
     const covered = await page.evaluate(() => {
       const plates = [...document.querySelectorAll(".stage .tag")].map((e) => e.getBoundingClientRect());
-      const yours = document.querySelector('.home[data-you="true"] .building')!.getBoundingClientRect();
+      const yours = document.querySelector(".places .place")!.getBoundingClientRect();
       const meets = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
       return plates.filter((p, i) => plates.some((q, j) => j > i && meets(p, q)) || (i > 0 && meets(p, yours))).length;
     });

@@ -1,38 +1,42 @@
-/* Each landlord's site has a sky in its own color, over the same night ground. */
-:root { --sky: color-mix(in oklab, var(--brand) 78%, black); --line: color-mix(in oklab, var(--brand-lit) 40%, var(--ground)); }
-.demo { background: var(--paper); color: var(--ink); padding: 0.75rem max(1.25rem, calc(50vw - 34rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
-.demo button { min-height: 2.5rem; padding: 0.4rem 0.9rem; border-color: var(--ink); background: var(--ink); color: #fff; }
-.demo button:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); color: #fff; }
-.demo button.quiet { background: transparent; color: var(--ink); }
-.demo button.quiet:hover:not(:disabled) { background: #fff; color: var(--ink); }
-.demo :focus-visible { outline-color: var(--brand); }
+/* The demo controls are on the opposite background, so nobody takes them for part of the landlord's site. */
+.demo { background: #f3f6ff; color: #0a1430; padding: 0.6rem clamp(1.25rem, 3.4vw, 3rem); display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+:root[data-look="day"] .demo { background: #0c1440; color: #f3f6ff; }
+.demo button { min-height: 2.4rem; padding: 0.4rem 1rem; border-radius: 9rem; background: color-mix(in oklab, currentColor 12%, transparent); color: inherit; }
+.demo button:hover:not(:disabled) { background: color-mix(in oklab, currentColor 24%, transparent); }
+.demo button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.demo :focus-visible { outline-color: currentColor; }
 .people { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.top { background: var(--brand); padding: 1.1rem max(1.25rem, calc(50vw - 34rem)); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; align-items: center; }
-.top strong { font-family: "Anybody Variable", sans-serif; font-size: 1.2rem; font-weight: 640; font-stretch: 112%; }
-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; padding-bottom: 2.75rem; }
-main > *, .assistant { padding-inline: max(1.25rem, calc(50% - 34rem)); }
-main > .error { padding-top: 1.25rem; }
-.sky { background: var(--sky); padding-top: 2.75rem; padding-bottom: 2.5rem; display: grid; gap: 0.75rem; justify-items: start; }
-.sky .tag { background: color-mix(in oklab, var(--brand) 62%, black); }
-.tenant, .rules { display: grid; gap: 0.75rem; justify-items: start; }
 
-/* The landlord's homes stand on one street. */
-.homes { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2rem 1.5rem; }
-.homes li { display: grid; justify-items: center; width: 11rem; }
-.homes .street { width: 11rem; height: auto; display: block; margin-bottom: -0.5rem; }
-.homes .tag { width: 100%; }
-.home-now { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 2rem; padding-block: 1.75rem 0.5rem; }
-.home-now .street { width: 9.5rem; height: auto; }
-.home-now div { display: grid; gap: 0.75rem; padding-bottom: 1.25rem; flex: 1 1 18rem; }
+.hero { position: relative; z-index: 0; min-height: max(38rem, 86svh); display: flex; flex-direction: column; padding: 0 clamp(1.25rem, 3.4vw, 3rem) 1.5rem; }
+.hero .sky canvas { position: static; height: 100%; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(100deg, var(--veil), transparent 55%); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 1.15rem 0; }
+.top strong { font: 640 1.4rem/1.1 var(--display); letter-spacing: -0.02em; margin-right: auto; }
+.top strong::before { content: ""; display: inline-block; width: 0.6em; height: 1em; margin-right: 0.45em; vertical-align: -0.12em; border-radius: 0.2em; background: var(--brand-lit); }
+:root[data-look="day"] .top strong::before { background: var(--brand); }
+.top a { font-weight: 500; }
+.intro { display: grid; gap: 0.8rem; padding-top: 1.5rem; max-width: 36rem; }
+.intro p { font-size: 1.125rem; color: var(--ink); max-width: 30rem; }
+.intro .error { color: var(--alert); padding: 0.8rem 1.1rem; }
+.view { position: relative; flex: 1 1 20rem; min-height: 20rem; margin-top: -3rem; }
+.rest, .plain .places { position: static; list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.plain { flex: none; min-height: 0; margin-top: 1.5rem; }
+.plain .place { position: static; opacity: 1; }
+.rest .tag, .plain .tag { position: static; transform: none; }
+.rest .tag::after, .plain .tag::after { display: none; }
 
-.columns { margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2.5rem 4rem; width: 100%; align-items: start; }
-.columns > section { display: grid; gap: 0.75rem; justify-items: start; }
-.rules dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem 2rem; width: 100%; }
-.rules dt { font-weight: 700; }
-.rules dd { margin: 0; color: var(--soft); }
-.proposal { background: var(--panel); border-radius: 1rem; padding: 1.25rem; display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.5rem; width: 100%; max-width: 48rem; animation: open 0.35s var(--ease); }
-.proposal .street { width: 7.5rem; height: auto; flex: none; }
-.proposal > div { display: grid; gap: 0.6rem; flex: 1 1 18rem; }
-.proposal h3 { font-size: 1.2rem; }
-.assistant { background: var(--panel); padding-block: 2.75rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+main > :not(.hero), .assistant { padding-inline: clamp(1.25rem, 3.4vw, 3rem); max-width: 90rem; margin-inline: auto; width: 100%; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; padding-bottom: 3rem; }
+.proposals, .rules { display: grid; gap: 0.8rem; justify-items: start; }
+.proposal { padding: 1.35rem 1.5rem 1.5rem; display: grid; gap: 0.65rem; width: 100%; max-width: 46rem; animation: open 0.5s var(--ease); }
+.proposal h3 { font-size: 1.35rem; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.25rem; align-items: start; }
+.columns > section { padding: 1.35rem 1.5rem 1.5rem; display: grid; gap: 0.9rem; min-width: 0; }
+.columns > section > button { justify-self: start; }
+.rules dl { margin: 0.3rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem 2.5rem; width: 100%; }
+.rules dt { font: 620 1.1rem/1.3 var(--display); }
+.rules dd { margin: 0.25rem 0 0; color: var(--soft); }
+.assistant { padding-block: 0 3.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
 #agent-app { margin-top: 0.75rem; }
+@media (max-width: 40rem) { .view { margin: 0 calc(-1 * clamp(1.25rem, 3.4vw, 3rem)); } .view:not(.plain) .tag { max-width: calc(31vw - 4px); padding-inline: 0.45rem; } .plain { margin-top: 1rem; padding-inline: 1.25rem; } .top strong { width: calc(100% - 4.5rem); } .top a { order: 3; margin-right: auto; } .segments span { padding-inline: 0.35rem; } .columns > section { padding-inline: 1.1rem; } }
+@media (max-width: 369px) { .view:not(.plain) .tag { max-width: 6.8rem; } }

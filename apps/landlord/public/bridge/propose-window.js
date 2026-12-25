@@ -28,6 +28,8 @@ export async function confirmProposal(args, { callerOrigin }) {
   const others = review.moves.filter((m) => !m.self);
 
   document.documentElement.lang = "en";
+  // Night or day, as last chosen on this site. Reading it can fail when storage is off.
+  try { document.documentElement.dataset.look = localStorage.getItem("look") ?? "night"; } catch { /* Night. */ }
   document.title = `Confirm with ${NAME}`;
   document.head.append(stylesheet("../theme.css"), stylesheet("../window.css"));
   const heading = element("h1", self ? "Put your home forward for this swap?" : "Send this swap to our tenants?");
