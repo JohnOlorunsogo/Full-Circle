@@ -88,9 +88,10 @@ npm run dev
 | `npm run types` | Type checks |
 | `node scripts/pictures.mjs` | Retakes every picture on this page |
 | `npm run deploy` | Publishes every site to Cloudflare. See the [kit](kit/README.md) for the first time |
+| `npm run guide:try -- --model google/gemma-4-12b` | The guide with a real model running on your computer, such as one in LM Studio. No key needed |
 | `npm run conformance:live`, `npm run e2e:live` | The same checks on the published sites |
 
-Run `npm run dev` in another terminal before `npm run e2e` or `npm run conformance`.
+Run `npm run dev` in another terminal before `npm run e2e`, `npm run guide:try` or `npm run conformance`.
 
 ## Where things are
 

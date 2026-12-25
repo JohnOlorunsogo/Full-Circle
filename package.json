@@ -49,6 +49,7 @@
     "types": "tsc && tsc -p apps/landlord/tsconfig.worker.json",
     "test": "vitest run packages",
     "e2e": "playwright test",
+    "guide:try": "node scripts/try-guide.mjs",
     "conformance": "node scripts/conformance.mjs local",
     "conformance:live": "node scripts/conformance.mjs live",
     "deploy": "node scripts/deploy.mjs",
