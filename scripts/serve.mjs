@@ -1,4 +1,4 @@
-// Runs all five built sites on this computer. Stop with Ctrl+C.
+// Runs every built site on this computer. Stop with Ctrl+C.
 //   node scripts/serve.mjs [site ...]
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";

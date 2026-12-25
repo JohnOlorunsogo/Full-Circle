@@ -1,11 +1,12 @@
-// Builds Full Circle and every landlord in /landlords.
+// Builds Full Circle and every landlord in /landlords that has no site of its own.
 //   node scripts/build.mjs [local|live]   (local goes to dist/, live to dist-live/)
 // Each site gets public files, a network checked by the organisers' build script, headers,
 // and its own Worker settings. Addresses come from config/sites.json.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { build } from "vite";
+import { readLandlords, readSites } from "./landlords.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const at = (...parts) => path.join(ROOT, ...parts);
@@ -15,7 +16,6 @@ const DIST = target === "local" ? "dist" : `dist-${target}`;
 const SKILL = at("vendor/agentic-web/skills/agentify-website");
 const MODEL_ROUTER = "https://api.otari.ai/api/v1";
 
-const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const write = (file, text) => {
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, typeof text === "string" ? text : `${JSON.stringify(text, null, 2)}\n`);
@@ -27,12 +27,10 @@ const fill = (text, values) =>
   });
 
 if (!existsSync(SKILL)) throw new Error("The organisers' runtime is missing. Run: node scripts/fetch-runtime.mjs");
-const sites = json(at("config/sites.json"))[target];
-const landlords = readdirSync(at("landlords")).filter((f) => f.endsWith(".json")).map((f) => json(at("landlords", f)))
-  .sort((a, b) => Object.keys(sites).indexOf(a.id) - Object.keys(sites).indexOf(b.id));
-for (const id of ["full-circle", ...landlords.map((l) => l.id)]) {
-  if (!sites[id]) throw new Error(`config/sites.json has no "${target}" address for ${id}.`);
-}
+const sites = readSites()[target];
+if (!sites?.["full-circle"]) throw new Error(`config/sites.json has no "${target}" address for full-circle.`);
+const { landlords, areas } = readLandlords(sites);
+const built = landlords.filter((l) => l.households);
 
 function manifest({ brand, network, front, description, queries, tools, peers, color }) {
   return {
@@ -100,18 +98,17 @@ const bundle = (app) => build({
 // Only the public files: a running "wrangler dev" keeps its own files next to them.
 for (const id of Object.keys(sites)) rmSync(at(DIST, id, "public"), { recursive: true, force: true });
 await Promise.all([bundle("full-circle"), bundle("landlord")]);
-const networkName = (l) => `${l.id}_swap_desk`;
 
-for (const l of landlords) {
+for (const l of built) {
   const out = at(DIST, l.id, "public");
-  const network = networkName(l);
+  const { network } = l;
   cpSync(at(DIST, ".base/landlord"), out, { recursive: true });
   const values = { NAME: l.name, BLURB: l.blurb, NETWORK: network };
   write(path.join(out, "index.html"), fill(readFileSync(path.join(out, "index.html"), "utf8"), values));
   // Public facts only. Households and their needs go in the Worker, never in these files.
-  write(path.join(out, "site.json"), { id: l.id, name: l.name, blurb: l.blurb, fullCircle: sites["full-circle"] });
+  write(path.join(out, "site.json"), { id: l.id, name: l.name, blurb: l.blurb, fullCircle: sites["full-circle"], areas });
   write(path.join(out, "config.js"), `export const NAME = ${JSON.stringify(l.name)};\nexport const CALLERS = ${JSON.stringify([sites["full-circle"]])};\n`);
-  write(path.join(out, "theme.css"), `html:root { --brand: ${l.color}; --${l.id}: ${l.color}; }\n`);
+  write(path.join(out, "theme.css"), `html:root { --brand: ${l.color}; --${l.id}: ${l.color}; }\n[data-tone="${l.id}"] { --tone: ${l.color}; }\n`);
   write(path.join(out, "icon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="${l.color}" d="M10 2h12a7 7 0 0 1 7 7v18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a7 7 0 0 1 7-7z"/><circle cx="16" cy="8" r="3" fill="#fff"/><path fill="#fff" d="M7 14h18v12H7z"/></svg>\n`);
   finish(out, network, {
     hocon: fill(readFileSync(at("apps/landlord/network.hocon"), "utf8"), values),
@@ -130,32 +127,34 @@ for (const l of landlords) {
     assets: { directory: "./public", binding: "ASSETS", run_worker_first: ["/api/*"] },
     durable_objects: { bindings: [{ name: "SESSIONS", class_name: "LandlordSession" }] },
     migrations: [{ tag: "v1", new_sqlite_classes: ["LandlordSession"] }],
-    ratelimits: [{ name: "LIMITER", namespace_id: String(1001 + landlords.indexOf(l)), simple: { limit: 300, period: 60 } }],
+    ratelimits: [{ name: "LIMITER", namespace_id: String(1001 + built.indexOf(l)), simple: { limit: 300, period: 60 } }],
     observability: { enabled: true },
   });
 }
 
 const out = at(DIST, "full-circle/public");
 cpSync(at(DIST, ".base/full-circle"), out, { recursive: true });
-const visitor = landlords.flatMap((l) => l.households.map((h) => ({ ...h, landlord: l.id }))).find((h) => h.visitor);
+const visitor = built.flatMap((l) => l.households.map((h) => ({ ...h, landlord: l.id }))).find((h) => h.visitor);
 write(path.join(out, "site.json"), {
-  landlords: landlords.map((l) => ({ id: l.id, name: l.name, prefix: l.prefix, color: l.color, url: sites[l.id] })),
+  areas,
+  landlords: landlords.map((l) => ({ id: l.id, name: l.name, prefix: l.prefix, color: l.color, url: l.url })),
   visitor: { landlord: visitor.landlord, home: visitor.home },
   // For the labelled demo guide only. The search never uses names.
-  demoPeople: landlords.flatMap((l) => l.households.map((h) => ({ name: h.name, home: h.home.id, landlord: l.id }))),
+  demoPeople: built.flatMap((l) => l.households.map((h) => ({ name: h.name, home: h.home.id, landlord: l.id }))),
 });
 write(path.join(out, "theme.css"), `html:root {\n${landlords.map((l) => `  --${l.id}: ${l.color};`).join("\n")}\n}\n${landlords.map((l) => `[data-tone="${l.id}"] { --tone: var(--${l.id}); }`).join("\n")}\n`);
-const partners = landlords.map((l) => ({ ...l, networkUrl: `${sites[l.id]}/${networkName(l)}` }));
+const partners = landlords.map((l) => ({ ...l, networkUrl: `${l.url}/${l.network}` }));
 finish(out, "full_circle", {
   hocon: fill(readFileSync(at("apps/full-circle/network.hocon"), "utf8"), {
+    AREAS: areas.join(", "),
     LANDLORD_IDS: landlords.map((l) => l.id).join(", "),
     LINK_LABELS: partners.map((l) => `"${l.networkUrl}": "${l.name}"`).join(",\n        "),
     PARTNER_URLS: partners.map((l) => `"${l.networkUrl}"`).join(", "),
-    PARTNER_LINES: partners.map((l) => `- ${networkName(l)} is ${l.name}: ${sites[l.id]}/`).join("\n"),
+    PARTNER_LINES: partners.map((l) => `- ${l.network} is ${l.name}: ${l.url}/`).join("\n"),
   }),
-  frames: landlords.map((l) => sites[l.id]),
+  frames: landlords.map((l) => l.url),
   manifest: manifest({
-    brand: "Full Circle guide", network: "full_circle", front: "guide", color: "#16262e", peers: landlords.map((l) => sites[l.id]),
+    brand: "Full Circle guide", network: "full_circle", front: "guide", color: "#16262e", peers: landlords.map((l) => l.url),
     description: "Tell me what you need from your next home, and I'll help you find a ring of swaps across landlords.",
     queries: [
       "I can't manage stairs any more. I need a two-bed on the ground floor in Eastfield, near my daughter.",
@@ -171,4 +170,4 @@ write(at(DIST, "full-circle/wrangler.json"), {
   name: "full-circle", compatibility_date: "2026-12-01", workers_dev: true, assets: { directory: "./public" },
 });
 rmSync(at(DIST, ".base"), { recursive: true });
-console.log(`Built ${landlords.length + 1} sites for ${target}.`);
+console.log(`Built ${built.length + 1} sites for ${target}.`);

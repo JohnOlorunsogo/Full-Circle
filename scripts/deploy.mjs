@@ -1,4 +1,4 @@
-// Builds and publishes all five sites to your Cloudflare account. Run "npx wrangler login" first.
+// Builds and publishes every built site to your Cloudflare account. Run "npx wrangler login" first.
 //   node scripts/deploy.mjs <account-subdomain>
 // The subdomain is the part before .workers.dev. It is saved in config/sites.json, so later runs need no argument.
 import { execFile, execFileSync } from "node:child_process";

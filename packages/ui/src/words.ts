@@ -1,6 +1,5 @@
 import type { Home, Needs } from "@full-circle/core";
 
-export const AREAS = ["Eastfield", "Harbourside", "Northgate", "Westhill"];
 const FLOORS = ["ground floor", "first floor", "second floor", "third floor"];
 
 export const floorWords = (floor: number) => FLOORS[floor] ?? `floor ${floor}`;

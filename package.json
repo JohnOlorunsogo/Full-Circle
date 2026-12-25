@@ -4,7 +4,7 @@
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "workspaces": [
     "packages/*",
@@ -39,6 +39,8 @@
     "conformance": "node scripts/conformance.mjs local",
     "conformance:live": "node scripts/conformance.mjs live",
     "deploy": "node scripts/deploy.mjs",
-    "e2e:live": "SITES=live playwright test"
+    "e2e:live": "SITES=live playwright test",
+    "landlord:new": "node scripts/new-landlord.mjs",
+    "landlord:check": "node scripts/check-landlord.mjs"
   }
 }

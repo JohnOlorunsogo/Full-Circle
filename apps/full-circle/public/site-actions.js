@@ -5,7 +5,8 @@ const page = () => {
   if (!globalThis.fullCircle) throw new Error("The page is still loading.");
   return globalThis.fullCircle;
 };
-const LANDLORDS = await fetch(new URL("./site.json", import.meta.url)).then((r) => r.json()).then((s) => s.landlords.map((l) => l.id));
+const SITE = await fetch(new URL("./site.json", import.meta.url)).then((r) => r.json());
+const LANDLORDS = SITE.landlords.map((l) => l.id);
 
 export function registerActions(actions) {
   actions.register({
@@ -20,7 +21,7 @@ export function registerActions(actions) {
     description: "Fill in the needs form from what the visitor wrote. The visitor checks and saves it. Never include reasons, health or family details.",
     effect: "write",
     inputSchema: object({
-      areas: { type: "array", minItems: 1, maxItems: 4, items: { type: "string", enum: ["Eastfield", "Harbourside", "Northgate", "Westhill"] } },
+      areas: { type: "array", minItems: 1, maxItems: SITE.areas.length, items: { type: "string", enum: SITE.areas } },
       minBedrooms: { type: "integer", minimum: 0, maximum: 5, description: "Fewest bedrooms. A studio is 0. 'Two-bed' means 2 for both fewest and most." },
       maxBedrooms: { type: "integer", minimum: 0, maximum: 5, description: "Most bedrooms." },
       highestFloor: { type: "string", enum: ["ground", "first", "second", "third", "any"], description: "The highest floor that works. Use ground when they can't manage stairs. Use any when they don't say." },

@@ -7,6 +7,7 @@ import {
 import { LandlordBridge, WindowBlocked } from "./bridge.ts";
 
 const siteSchema = z.object({
+  areas: z.array(z.string()),
   landlords: z.array(z.object({ id: z.string(), name: z.string(), prefix: z.string(), color: z.string(), url: z.url() })),
   visitor: z.object({ landlord: z.string(), home: homeSchema }),
   demoPeople: z.array(z.object({ name: z.string(), home: z.string(), landlord: z.string() })),

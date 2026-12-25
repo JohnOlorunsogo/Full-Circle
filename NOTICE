@@ -1,0 +1,20 @@
+Full Circle
+Copyright 2026 The Full Circle authors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product uses third-party software. None of it is copied into this repository:
+it is downloaded when you set up the project, and parts of it are included in the
+sites that the project builds.
+
+agentify-website browser runtime
+  From https://github.com/cognizant-ai-labs/agentic-web, commit
+  2775370b561495317472a1edaf879d1dbf28f353. A copy of the nsdeploy browser runtime
+  with that project's own edits. Apache License 2.0. Full Circle copies it, with its
+  licence file, unchanged into the runtime/ folder of every site.
+
+Preact and Preact Signals   https://preactjs.com            MIT License
+Hono                        https://hono.dev                MIT License
+Zod                         https://zod.dev                 MIT License
+Atkinson Hyperlegible Next  https://www.brailleinstitute.org/freefont/
+                            SIL Open Font License 1.1, packaged by Fontsource

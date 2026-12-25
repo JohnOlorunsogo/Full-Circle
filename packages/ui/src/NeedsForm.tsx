@@ -1,10 +1,10 @@
 import type { Needs } from "@full-circle/core";
 import { useEffect, useState } from "preact/hooks";
-import { AREAS, floorWords } from "./words.ts";
+import { floorWords } from "./words.ts";
 
-type Props = { needs: Needs; submitLabel: string; onSubmit: (needs: Needs) => void; onChange?: () => void; idPrefix: string };
+type Props = { needs: Needs; areas: string[]; submitLabel: string; onSubmit: (needs: Needs) => void; onChange?: () => void; idPrefix: string };
 
-export function NeedsForm({ needs, submitLabel, onSubmit, onChange, idPrefix }: Props) {
+export function NeedsForm({ needs, areas, submitLabel, onSubmit, onChange, idPrefix }: Props) {
   const [draft, setDraft] = useState(needs);
   const [error, setError] = useState("");
   // A draft from the assistant, or a change made elsewhere, replaces the form.
@@ -39,7 +39,7 @@ export function NeedsForm({ needs, submitLabel, onSubmit, onChange, idPrefix }: 
       </div>
       <fieldset>
         <legend>Areas that work</legend>
-        {AREAS.map((area) => (
+        {areas.map((area) => (
           <label class="check">
             <input type="checkbox" checked={draft.areas.includes(area)}
               onChange={(e) => change({ areas: e.currentTarget.checked ? [...draft.areas, area] : draft.areas.filter((a) => a !== area) })} />

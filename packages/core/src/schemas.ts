@@ -22,7 +22,7 @@ export type Home = z.infer<typeof homeSchema>;
 
 export const needsSchema = z
   .strictObject({
-    areas: z.array(area).min(1).max(8),
+    areas: z.array(area).min(1).max(20),
     minBedrooms: z.int().min(0).max(9),
     maxBedrooms: z.int().min(0).max(9),
     /** The highest floor that works, or null for any floor. */

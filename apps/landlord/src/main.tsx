@@ -6,7 +6,7 @@ import type { Household, HouseholdProposal } from "../worker/types.ts";
 import "@full-circle/ui/base.css";
 import "./landlord.css";
 
-type Site = { id: string; name: string; blurb: string; fullCircle: string };
+type Site = { id: string; name: string; blurb: string; fullCircle: string; areas: string[] };
 type Person = Household & { proposals: HouseholdProposal[] };
 type Rule = { title: string; text: string };
 declare global { var landlordSession: string | undefined; }
@@ -66,7 +66,7 @@ function Page({ site, rules }: { site: Site; rules: Rule[] }) {
       </header>
       <main>
         {error && <p class="error" role="alert">{error}</p>}
-        {person ? <Tenant person={person} act={act} landlord={site.name} /> : (
+        {person ? <Tenant person={person} act={act} landlord={site.name} areas={site.areas} /> : (
           <>
             <section class="intro">
               <h1>Homes open to swaps</h1>
@@ -91,7 +91,7 @@ function Page({ site, rules }: { site: Site; rules: Rule[] }) {
 
 const ANSWERS = { waiting: "Waiting for your answer", yes: "You said yes", no: "You said no", expired: "Expired with no agreement" };
 
-function Tenant({ person, act, landlord }: { person: Person; act: (name: string, body: object) => void; landlord: string }) {
+function Tenant({ person, act, landlord, areas }: { person: Person; act: (name: string, body: object) => void; landlord: string; areas: string[] }) {
   const [saved, setSaved] = useState(false);
   const home = person.home.id;
   return (
@@ -120,7 +120,7 @@ function Tenant({ person, act, landlord }: { person: Person; act: (name: string,
         <>
           <h2>What you need</h2>
           <p>{needsWords(person.needs)}. Only {landlord} can see this.</p>
-          <NeedsForm needs={person.needs} idPrefix="tenant" submitLabel="Save what I need" onChange={() => setSaved(false)}
+          <NeedsForm needs={person.needs} areas={areas} idPrefix="tenant" submitLabel="Save what I need" onChange={() => setSaved(false)}
             onSubmit={(needs: Needs) => { act("demo/needs", { home, needs }); setSaved(true); }} />
           <p role="status">{saved ? "Saved." : ""}</p>
           <h2>{person.withdrawn ? "You're not open to swaps" : "Leave swaps"}</h2>

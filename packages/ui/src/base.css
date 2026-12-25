@@ -11,10 +11,6 @@
   --alert: #a3241b;
   --brand: #16262e;
   --you: #f3b61f;
-  --northgate: #1f4e79;
-  --eastfield: #2d6a4f;
-  --harbour: #8a3b12;
-  --millbrook: #5b3a82;
   font: 400 1.0625rem/1.5 "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   color: var(--ink);
   background: var(--cabinet);
@@ -50,10 +46,6 @@ input[type="checkbox"] { width: 1.35rem; height: 1.35rem; margin: 0; accent-colo
 .needs legend { padding: 0 0 0.25rem; }
 .check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.25rem; }
 
-[data-tone="northgate"] { --tone: var(--northgate); }
-[data-tone="eastfield"] { --tone: var(--eastfield); }
-[data-tone="harbour"] { --tone: var(--harbour); }
-[data-tone="millbrook"] { --tone: var(--millbrook); }
 [data-tone="you"] { --tone: var(--you); }
 .tag {
   --tone-fallback: var(--steel);

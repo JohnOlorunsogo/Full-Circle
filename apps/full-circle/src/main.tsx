@@ -72,7 +72,7 @@ function App() {
           <h2 id="needs-heading">What you need</h2>
           <p>You live in {visitorHome.id}: {homeWords(visitorHome)}. Your landlord is {landlordById(site.visitor.landlord).name}.</p>
           {draftedByGuide.value && <p class="drafted" role="status">The guide filled this in from what you wrote. Check it, then save.</p>}
-          <NeedsForm key={draftCount.value} needs={draft.value} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={confirmNeeds} />
+          <NeedsForm key={draftCount.value} needs={draft.value} areas={site.areas} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={confirmNeeds} />
           {needs.value && <p role="status">Searching for {needsWords(needs.value)}.</p>}
         </section>
         <Landlords />
