@@ -4,7 +4,7 @@ import { Landlords } from "./Landlords.tsx";
 import { ProposalPanel } from "./Proposal.tsx";
 import { RingStage } from "./Ring.tsx";
 import {
-  chooseRing, confirmNeeds, draft, draftedByGuide, landlordById, landlordOf, needs, proposal, prepareProposal, replies,
+  chooseRing, confirmNeeds, draft, draftCount, draftedByGuide, landlordById, landlordOf, needs, proposal, prepareProposal, replies,
   ring, rings, asking, session, site, suggestions, suitable, visitorHome,
 } from "./search.ts";
 import type { Home, NeedName } from "@full-circle/core";
@@ -72,7 +72,7 @@ function App() {
           <h2 id="needs-heading">What you need</h2>
           <p>You live in {visitorHome.id}: {homeWords(visitorHome)}. Your landlord is {landlordById(site.visitor.landlord).name}.</p>
           {draftedByGuide.value && <p class="drafted" role="status">The guide filled this in from what you wrote. Check it, then save.</p>}
-          <NeedsForm needs={draft.value} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={confirmNeeds} />
+          <NeedsForm key={draftCount.value} needs={draft.value} idPrefix="you" submitLabel={needs.value ? "Update my search" : "Save what I need"} onSubmit={confirmNeeds} />
           {needs.value && <p role="status">Searching for {needsWords(needs.value)}.</p>}
         </section>
         <Landlords />
@@ -130,6 +130,7 @@ globalThis.fullCircle = {
   draft(next: typeof draft.value) {
     draft.value = next;
     draftedByGuide.value = true;
+    draftCount.value++;
     document.querySelector("#needs")!.scrollIntoView({ behavior: "smooth", block: "center" });
     return { ok: true, waitingForVisitor: "The form is filled in. Nothing is saved until the visitor checks it and presses the button." };
   },

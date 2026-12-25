@@ -24,7 +24,7 @@ export function registerActions(actions) {
       minBedrooms: { type: "integer", minimum: 0, maximum: 5, description: "Fewest bedrooms. A studio is 0. 'Two-bed' means 2 for both fewest and most." },
       maxBedrooms: { type: "integer", minimum: 0, maximum: 5, description: "Most bedrooms." },
       highestFloor: { type: "string", enum: ["ground", "first", "second", "third", "any"], description: "The highest floor that works. Use ground when they can't manage stairs. Use any when they don't say." },
-      stepFree: { type: "boolean", description: "True only if they ask for step-free or wheelchair access." },
+      stepFree: { type: "boolean", description: "True only if they say step-free, wheelchair or no steps. Trouble with stairs or wanting the ground floor is false." },
     }),
     execute: ({ highestFloor, ...needs }) => {
       if (needs.minBedrooms > needs.maxBedrooms) return { ok: false, reason: "The fewest bedrooms can't be more than the most." };

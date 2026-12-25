@@ -32,6 +32,8 @@ export const START: Needs = { areas: ["Eastfield"], minBedrooms: 2, maxBedrooms:
 /** What the form shows. The search uses `needs`, which the visitor has confirmed. */
 export const draft = signal<Needs>(START);
 export const draftedByGuide = signal(false);
+/** Counts the guide's drafts, so a repeated draft still replaces what the visitor typed since. */
+export const draftCount = signal(0);
 export const needs = signal<Needs | null>(null);
 export const replies = signal<Record<string, Reply>>(Object.fromEntries(site.landlords.map((l) => [l.id, empty("idle")])));
 /** The landlord whose consent card is open. */
