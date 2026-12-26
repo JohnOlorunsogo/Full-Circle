@@ -56,6 +56,24 @@ const BRIDGE_MODULES = [
   "/bridge/bridge-actions.js", "/bridge/propose-window.js", "/api.js", "/schemas.js", "/config.js", "/swap-rules.js",
 ];
 
+/**
+ * Every module the chat needs, found by following its imports. Listing them in the page lets the
+ * browser fetch them at once. The page also names the first one as a script, so it doesn't count
+ * as loaded until they are all here. The organisers' check starts soon after the page has loaded,
+ * and on a slow connection it used to start before the chat's key field was there. Low priority
+ * keeps the needs form first.
+ */
+const CHAT_MODULES = (() => {
+  const found = new Set();
+  const follow = (file) => {
+    if (found.has(file)) return;
+    found.add(file);
+    for (const [, next] of readFileSync(path.join(SKILL, "runtime", file), "utf8").matchAll(/^\s*(?:import|export)\b[^;"']*["'](\.[^"']+\.m?js)["']/gm)) follow(path.posix.join(path.posix.dirname(file), next));
+  };
+  follow("index.js");
+  return [...found].map((file) => `./runtime/${file}`).concat("./site-actions.js");
+})();
+
 function headers(network, frames, preload = []) {
   const local = target === "local" ? " http://localhost:*" : "";
   const csp = [
@@ -79,7 +97,9 @@ function finish(out, network, site) {
   // Sets night or day before anything is drawn, so it can't wait for the bundle.
   cpSync(at("packages/ui/look.js"), path.join(out, "look.js"));
   const page = path.join(out, "index.html");
-  write(page, readFileSync(page, "utf8").replace("<title>", '<script src="./look.js"></script>\n    <title>'));
+  write(page, readFileSync(page, "utf8")
+    .replace("<title>", '<script src="./look.js"></script>\n    <title>')
+    .replace("</head>", `${CHAT_MODULES.map((m) => `  <link rel="modulepreload" fetchpriority="low" href="${m}">\n`).join("")}    <script type="module" fetchpriority="low" src="${CHAT_MODULES[0]}"></script>\n  </head>`));
   write(path.join(out, "agent-manifest.json"), site.manifest);
   write(path.join(out, "links.json"), { version: 1, networks: { [network]: {} } });
   write(path.join(out, "_headers"), headers(network, site.frames, site.preload));

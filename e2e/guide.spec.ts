@@ -40,3 +40,18 @@ test("the form folds away once saved, and a draft from the guide opens it again 
   await page.getByRole("button", { name: "Update my search" }).click();
   expect(await saved()).toEqual(["Harbourside"]);
 });
+
+for (const [name, url] of [["Full Circle", "/"], ["a landlord", "http://localhost:8083/"]] as const)
+  test(`${name}'s page counts as loaded only once the chat's files are here, so the organisers' check can't start too early`, async ({ page }) => {
+    test.skip(name === "a landlord" && process.env.SITES === "live", "The live address differs");
+    // Slow the last file in the chain. Before the fix, the page loaded without waiting for it.
+    let arrived = 0;
+    await page.route("**/runtime/provider-error.js", async (route) => {
+      await new Promise((done) => setTimeout(done, 1500));
+      arrived = Date.now();
+      await route.continue();
+    });
+    await page.goto(url, { waitUntil: "load" });
+    expect(arrived).toBeGreaterThan(0);
+    await expect(page.locator("#ns-key")).toBeAttached();
+  });
